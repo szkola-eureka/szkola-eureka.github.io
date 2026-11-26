@@ -76,6 +76,51 @@
     ma: function (id) { return !!wczytaj()[id]; },
     wyczysc: function () { try { localStorage.removeItem(KLUCZ); sessionStorage.clear(); } catch (e) {} odswiezLicznik(); }
   };
+  // ---- emoji → płaskie ilustracje Twemoji (img/*.svg) ----
+  var POMIN = { '✕': 1, '↖': 1, '←': 1, '›': 1, '→': 1, '✓': 1 };
+  var RE = /(?:[\u{1F000}-\u{1FAFF}\u2600-\u27BF\u2B00-\u2BFF\u2190-\u21FF\u2300-\u23FF]\uFE0F?(?:\u200D[\u{1F000}-\u{1FAFF}\u2600-\u27BF]\uFE0F?)*)/gu;
+  function plik(seq) {
+    var cps = [];
+    for (var ch of seq) cps.push(ch.codePointAt(0).toString(16));
+    if (cps.indexOf('200d') < 0) cps = cps.filter(function (c) { return c !== 'fe0f'; });
+    return 'em-' + cps.join('-') + '.svg';
+  }
+  var BEZ = { SCRIPT: 1, STYLE: 1, OPTION: 1, TITLE: 1, TEXTAREA: 1, SELECT: 1 };
+  function parse(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { zamien(root); return; }
+    if (root.nodeType !== 1 || BEZ[root.nodeName] || root.namespaceURI === 'http://www.w3.org/2000/svg') return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), lista = [], n;
+    while ((n = w.nextNode())) lista.push(n);
+    lista.forEach(zamien);
+  }
+  function zamien(t) {
+    var p = t.parentNode;
+    if (!p || BEZ[p.nodeName] || p.namespaceURI === 'http://www.w3.org/2000/svg' || p.closest && p.closest('svg,select')) return;
+    var s = t.nodeValue; RE.lastIndex = 0;
+    if (!RE.test(s)) return;
+    RE.lastIndex = 0;
+    var frag = document.createDocumentFragment(), last = 0, m;
+    while ((m = RE.exec(s))) {
+      if (POMIN[m[0]]) continue;
+      if (m.index > last) frag.appendChild(document.createTextNode(s.slice(last, m.index)));
+      var img = document.createElement('img');
+      img.className = 'emo'; img.src = plik(m[0]); img.alt = ''; img.draggable = false;
+      frag.appendChild(img); last = m.index + m[0].length;
+    }
+    if (last === 0) return;
+    if (last < s.length) frag.appendChild(document.createTextNode(s.slice(last)));
+    p.replaceChild(frag, t);
+  }
+  parse(document.body);
+  new MutationObserver(function (lista) {
+    lista.forEach(function (m) {
+      if (m.type === 'characterData') zamien(m.target);
+      else m.addedNodes.forEach(parse);
+    });
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  window.Naklejki.plik = plik;
+
   window.addEventListener('pageshow', odswiezLicznik);
   odswiezLicznik();
 })();

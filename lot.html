@@ -41,6 +41,8 @@ var REK = 'miasteczko-lot-rekord', rekord = 0;
 try { rekord = +localStorage.getItem(REK) || 0; } catch (e) {}
 document.getElementById('rek').textContent = rekord;
 
+var IMG = {};
+function rys(e, x, y, size) { var i = IMG[e]; if (!i) { i = IMG[e] = new Image(); i.src = Naklejki.plik(e); } if (i.complete && i.naturalWidth) cx.drawImage(i, x - size / 2, y - size / 2, size, size); }
 var pkt = 0, mysz = H / 2, balon = { y: H / 2, vy: 0, trzes: 0 }, rzeczy = [], dymki = [], iskry = [], czas = 0, odSpawnu = 0;
 var przes = [0, 0, 0];
 var chmury = []; for (var i = 0; i < 6; i++) chmury.push({ x: Math.random() * 1600, y: Math.random() * 0.5, s: 0.5 + Math.random() * 0.7 });
@@ -90,7 +92,7 @@ function rysujBalon(y, tilt, trzes) {
   cx.beginPath(); cx.moveTo(-18 * S, r * 0.95); cx.lineTo(-14 * S, r * 1.45); cx.moveTo(18 * S, r * 0.95); cx.lineTo(14 * S, r * 1.45); cx.stroke();
   cx.fillStyle = '#b07a45'; cx.fillRect(-22 * S, r * 1.42, 44 * S, 30 * S);
   cx.fillStyle = '#8a5a32'; cx.fillRect(-22 * S, r * 1.42, 44 * S, 7 * S);
-  cx.font = (30 * S) + 'px serif'; cx.textAlign = 'center'; cx.fillText('🐝', 0, r * 1.47);
+  rys('🐝', 0, r * 1.42, 34 * S);
   cx.save(); cx.beginPath();
   cx.moveTo(0, -r); cx.bezierCurveTo(-r * 1.15, -r, -r * 1.05, r * 0.45, -r * 0.3, r); cx.lineTo(r * 0.3, r); cx.bezierCurveTo(r * 1.05, r * 0.45, r * 1.15, -r, 0, -r);
   cx.clip();
@@ -168,10 +170,9 @@ function klatka(ts) {
     var yy = r.y + Math.sin(r.faza) * 10 * S;
     if (r.t.z === 'burza') {
       chmura(r.x, yy, 1.1 * S, '#5b6478');
-      cx.font = (36 * S) + 'px serif'; cx.textAlign = 'center'; cx.fillText('⚡', r.x, yy + 40 * S);
+      rys('⚡', r.x, yy + 34 * S, 40 * S);
     } else {
-      cx.font = (r.t.z === '⭐' ? 50 : 56) * S + 'px serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-      cx.fillText(r.t.z, r.x, yy); cx.textBaseline = 'alphabetic';
+      rys(r.t.z, r.x, yy, (r.t.z === '⭐' ? 54 : 58) * S);
     }
     var dx = r.x - b.x, dy = yy - b.y;
     if (dx * dx + dy * dy < (r.r + b.r * 0.75) * (r.r + b.r * 0.75)) {

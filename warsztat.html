@@ -12,18 +12,22 @@
 <a class="album-btn" href="album.html"><span class="ik">📒</span><span id="licznik">0/9</span></a></nav>
 
 <main class="scena warsztat">
-<h1 class="tytul">🔧 WARSZTAT</h1>
 <div class="warsz-uklad">
-  <form id="f" onsubmit="return false">
+  <form id="f" onsubmit="return false" class="panel-narzedzi">
+    <div class="panel-tytul">🔧 WARSZTAT</div>
     <fieldset><legend>1. CO?</legend><div class="opcje"><label class="opcja"><input type="radio" name="typ" value="auto">🚗 AUTO</label><label class="opcja"><input type="radio" name="typ" value="rakieta">🚀 RAKIETA</label><label class="opcja"><input type="radio" name="typ" value="lodz">⛵ ŁÓDŹ</label></div></fieldset>
-    <fieldset><legend>2. KOLOR</legend><div class="opcje"><label class="opcja"><input type="radio" name="kolor" value="#e5484d"><span class="kropka" style="background:#e5484d"></span>CZERWONY</label><label class="opcja"><input type="radio" name="kolor" value="#3b82f6"><span class="kropka" style="background:#3b82f6"></span>NIEBIESKI</label><label class="opcja"><input type="radio" name="kolor" value="#facc15"><span class="kropka" style="background:#facc15"></span>ŻÓŁTY</label><label class="opcja"><input type="radio" name="kolor" value="#22c55e"><span class="kropka" style="background:#22c55e"></span>ZIELONY</label></div></fieldset>
+    <fieldset><legend>2. KOLOR</legend><div class="opcje"><label class="opcja"><input type="radio" name="kolor" value="#e5484d"><span class="kropka" style="background:#e5484d"></span>CZERWONY</label><label class="opcja"><input type="radio" name="kolor" value="#3b82f6"><span class="kropka" style="background:#3b82f6"></span>NIEBIESKI</label><label class="opcja"><input type="radio" name="kolor" value="#f5b700"><span class="kropka" style="background:#f5b700"></span>ŻÓŁTY</label><label class="opcja"><input type="radio" name="kolor" value="#22a55e"><span class="kropka" style="background:#22a55e"></span>ZIELONY</label></div></fieldset>
     <fieldset><legend>3. DODATKI</legend><div class="opcje"><label class="opcja"><input type="checkbox" name="dod" value="oczy">👀 OCZY</label><label class="opcja"><input type="checkbox" name="dod" value="gwiazdki">⭐ GWIAZDKI</label><label class="opcja"><input type="checkbox" name="dod" value="flaga">🚩 FLAGA</label><label class="opcja"><input type="checkbox" name="dod" value="balon">🎈 BALON</label></div></fieldset>
   </form>
   <div class="garaz">
-    <svg viewBox="0 0 500 320" aria-label="pojazd">
-      <rect x="0" y="270" width="500" height="50" fill="#8d96a0"/>
-      <rect x="0" y="292" width="500" height="6" fill="#fff" stroke-dasharray="30 20" stroke="#fff"/>
-      <g class="pojazd" id="pojazd"></g>
+    <svg viewBox="0 0 640 400" id="scena-p" aria-label="pojazd">
+      <defs>
+        <linearGradient id="kosmos" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1030"/><stop offset="1" stop-color="#2a2f6e"/></linearGradient>
+        <linearGradient id="niebo2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5dbdf5"/><stop offset="1" stop-color="#d4f0ff"/></linearGradient>
+        <linearGradient id="morze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3aa0e0"/><stop offset="1" stop-color="#1b5fa8"/></linearGradient>
+        <linearGradient id="blacha" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
+      </defs>
+      <g id="tlo"></g><g class="pojazd" id="pojazd"></g><g id="przod"></g>
     </svg>
     <button class="duzy-btn" id="jedz" disabled>▶ JEDŹ!</button>
   </div>
@@ -31,31 +35,133 @@
 </main>
 <script src="naklejki.js"></script>
 <script>
-{
-var f=document.getElementById('f'),g=document.getElementById('pojazd'),btn=document.getElementById('jedz');
-function wart(n){var x=f.querySelector('input[name='+n+']:checked');return x?x.value:''}
-function rysuj(){
-  var t=wart('typ'),k=wart('kolor')||'#cbd5e1',d=[].map.call(f.querySelectorAll('input[name=dod]:checked'),function(x){return x.value});
-  var s='';
-  if(t==='auto'){s='<rect x="120" y="170" width="260" height="80" rx="24" fill="'+k+'"/><path d="M170 172 Q190 110 250 110 Q310 110 330 172Z" fill="'+k+'"/><path d="M190 168 Q205 126 245 126 V168Z M260 126 Q298 126 312 168 H260Z" fill="#dff3ff"/><circle cx="175" cy="255" r="30" fill="#333"/><circle cx="175" cy="255" r="12" fill="#ccc"/><circle cx="325" cy="255" r="30" fill="#333"/><circle cx="325" cy="255" r="12" fill="#ccc"/><circle cx="372" cy="200" r="10" fill="#fff59d"/>';}
-  else if(t==='rakieta'){s='<path d="M120 200 Q120 150 200 150 H340 Q420 160 440 200 Q420 240 340 250 H200 Q120 250 120 200Z" fill="'+k+'"/><path d="M200 150 L160 105 H215 L250 150Z M200 250 L160 295 H215 L250 250Z" fill="#475569"/><circle cx="330" cy="200" r="26" fill="#dff3ff" stroke="#475569" stroke-width="8"/><path id="ogien" d="M120 180 L60 200 L120 220Z" fill="#ff922b" opacity="0"/>';}
-  else if(t==='lodz'){s='<path d="M110 220 H400 L360 270 H150Z" fill="'+k+'"/><rect x="250" y="60" width="10" height="160" fill="#7c5a3a"/><path d="M262 70 L262 205 L370 205Z" fill="#fff" stroke="#ddd" stroke-width="3"/><path d="M248 90 L248 205 L170 205Z" fill="#fef3c7" stroke="#ddd" stroke-width="3"/><path d="M90 275 Q130 260 170 275 T250 275 T330 275 T410 275" stroke="#4dabf7" stroke-width="8" fill="none"/>';}
-  else{s='<text x="250" y="200" font-size="110" text-anchor="middle" fill="#9aa3ad" font-weight="800">?</text>';}
-  if(t){
-    if(d.indexOf('oczy')>=0)s+='<text x="'+(t==='rakieta'?390:t==='lodz'?230:300)+'" y="'+(t==='lodz'?255:215)+'" font-size="46" text-anchor="middle">👀</text>';
-    if(d.indexOf('gwiazdki')>=0)s+='<text x="80" y="90" font-size="40">⭐</text><text x="400" y="70" font-size="34">⭐</text><text x="440" y="140" font-size="28">⭐</text>';
-    if(d.indexOf('flaga')>=0)s+='<text x="'+(t==='lodz'?250:t==='rakieta'?190:230)+'" y="'+(t==='lodz'?62:t==='rakieta'?150:112)+'" font-size="48">🚩</text>';
-    if(d.indexOf('balon')>=0)s+='<text x="'+(t==='lodz'?380:350)+'" y="'+(t==='rakieta'?130:100)+'" font-size="56">🎈</text>';
-  }
-  g.innerHTML=s;
-  btn.disabled=!(t&&wart('kolor'));
+{var f = document.getElementById('f'), g = document.getElementById('pojazd'), tlo = document.getElementById('tlo'), przod = document.getElementById('przod'), btn = document.getElementById('jedz');
+function wart(n) { var x = f.querySelector('input[name=' + n + ']:checked'); return x ? x.value : ''; }
+function ciemniej(h, q) { var n = parseInt(h.slice(1), 16); var r = (n >> 16) * q, gg = ((n >> 8) & 255) * q, b = (n & 255) * q; return 'rgb(' + (r | 0) + ',' + (gg | 0) + ',' + (b | 0) + ')'; }
+function obr(e, x, y, s) { return '<image href="' + Naklejki.plik(e) + '" x="' + (x - s / 2) + '" y="' + (y - s / 2) + '" width="' + s + '" height="' + s + '"/>'; }
+function gwiazda(x, y, r, kol) {
+  var p = '';
+  for (var i = 0; i < 10; i++) { var a = Math.PI / 5 * i - Math.PI / 2, rr = i % 2 ? r * 0.45 : r; p += (i ? 'L' : 'M') + (x + Math.cos(a) * rr).toFixed(1) + ' ' + (y + Math.sin(a) * rr).toFixed(1); }
+  return '<path class="mryga" d="' + p + 'Z" fill="' + (kol || '#ffd43b') + '" stroke="#f0a500" stroke-width="3" stroke-linejoin="round"/>';
 }
-f.addEventListener('change',rysuj);rysuj();
-btn.addEventListener('click',function(){
-  btn.disabled=true;var o=document.getElementById('ogien');if(o)o.setAttribute('opacity','1');
+function oko(x, y, r) {
+  return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + r + '" ry="' + (r * 1.2) + '" fill="#fff" stroke="#2b2a3a" stroke-width="3"/>' +
+    '<circle cx="' + (x + r * 0.3) + '" cy="' + (y + r * 0.15) + '" r="' + (r * 0.55) + '" fill="#2b2a3a"/><circle cx="' + (x + r * 0.45) + '" cy="' + (y - r * 0.1) + '" r="' + (r * 0.18) + '" fill="#fff"/>';
+}
+function flaga(x, y, h) {
+  return '<path d="M' + x + ' ' + y + ' v-' + h + '" stroke="#5c5c66" stroke-width="5" stroke-linecap="round"/><circle cx="' + x + '" cy="' + (y - h - 4) + '" r="6" fill="#ffd43b"/>' +
+    '<path class="flaga" d="M' + (x + 2) + ' ' + (y - h + 2) + ' q24 -10 48 0 t48 0 v34 q-24 10 -48 0 t-48 0z" fill="#e5484d"/>';
+}
+function balon(x0, y0, x, y) {
+  return '<path d="M' + x0 + ' ' + y0 + ' Q' + (x0 - 20) + ' ' + ((y0 + y) / 2) + ' ' + x + ' ' + (y + 46) + '" stroke="#666" stroke-width="2.5" fill="none"/>' +
+    '<g class="balonik"><ellipse cx="' + x + '" cy="' + y + '" rx="36" ry="44" fill="#ff6b8a"/><ellipse cx="' + (x - 12) + '" cy="' + (y - 16) + '" rx="9" ry="14" fill="#fff" opacity=".5"/>' +
+    '<path d="M' + (x - 6) + ' ' + (y + 44) + ' h12 l-6 7z" fill="#ff6b8a"/></g>';
+}
+
+var TLA = {
+  '': function () {
+    var s = '<rect width="640" height="400" fill="#d5dce4"/>';
+    for (var y = 30; y < 280; y += 28) for (var x = 30; x < 640; x += 28) s += '<circle cx="' + x + '" cy="' + y + '" r="3" fill="#b8c2cc"/>';
+    s += '<rect x="60" y="40" width="200" height="120" rx="8" fill="#c9a27a" opacity=".5"/>' + obr('🔧', 110, 100, 60) + obr('🔨', 200, 100, 60);
+    s += '<rect y="300" width="640" height="100" fill="#9aa5b1"/><rect y="300" width="640" height="8" fill="#7d8894"/>';
+    s += '<path d="M180 300 L230 200 H410 L460 300" fill="none" stroke="#7d8894" stroke-width="5" stroke-dasharray="14 10"/>';
+    s += '<text x="320" y="285" font-size="90" text-anchor="middle" fill="#7d8894" font-weight="800">?</text>';
+    return s;
+  },
+  auto: function () {
+    var s = '<rect width="640" height="400" fill="url(#niebo2)"/>';
+    var B = [[0, 120, 80, '#a9b8d6'], [86, 70, 60, '#c3cde4'], [150, 150, 90, '#9fb0cf'], [250, 100, 70, '#b7c4de'], [330, 160, 80, '#a3b3d2'], [420, 90, 60, '#c3cde4'], [490, 140, 90, '#9fb0cf'], [590, 110, 60, '#b7c4de']];
+    B.forEach(function (b) {
+      s += '<rect x="' + b[0] + '" y="' + (240 - b[1]) + '" width="' + b[2] + '" height="' + b[1] + '" fill="' + b[3] + '"/>';
+      for (var y = 250 - b[1]; y < 230; y += 22) for (var x = b[0] + 10; x < b[0] + b[2] - 12; x += 20) s += '<rect x="' + x + '" y="' + y + '" width="10" height="12" fill="#eef3ff" opacity=".8"/>';
+    });
+    s += '<rect y="232" width="640" height="26" fill="#c9cfd6"/><rect y="254" width="640" height="6" fill="#9aa3ad"/>';
+    s += '<rect y="260" width="640" height="140" fill="#5b6472"/>';
+    for (var x = 0; x < 640; x += 70) s += '<rect x="' + x + '" y="340" width="40" height="8" rx="3" fill="#fff" opacity=".85"/>';
+    return s;
+  },
+  lodz: function () {
+    var s = '<rect width="640" height="400" fill="url(#niebo2)"/><circle cx="540" cy="70" r="36" fill="#ffd43b"/>';
+    s += '<path d="M40 252 Q90 200 150 252Z" fill="#7cc47a"/><path d="M95 214 v-30" stroke="#8a5a32" stroke-width="5"/><ellipse cx="95" cy="184" rx="22" ry="9" fill="#3aa147"/>';
+    s += '<path d="M200 110 q10 -10 20 0 q10 -10 20 0" stroke="#555" stroke-width="3" fill="none"/><path d="M420 140 q8 -8 16 0 q8 -8 16 0" stroke="#555" stroke-width="3" fill="none"/>';
+    s += '<rect y="250" width="640" height="150" fill="url(#morze)"/>';
+    for (var i = 0; i < 6; i++) s += '<path d="M' + (i * 110 + 20) + ' ' + (275 + (i % 2) * 30) + ' q15 -8 30 0" stroke="#bde4ff" stroke-width="4" fill="none" opacity=".7"/>';
+    return s;
+  },
+  rakieta: function () {
+    var s = '<rect width="640" height="400" fill="url(#kosmos)"/>';
+    for (var i = 0; i < 60; i++) { var x = (i * 97) % 640, y = (i * 61) % 400; s += '<circle cx="' + x + '" cy="' + y + '" r="' + (i % 3 ? 1.5 : 2.5) + '" fill="#fff" opacity="' + (i % 4 ? .6 : 1) + '"/>'; }
+    s += '<circle cx="530" cy="300" r="70" fill="#ff922b"/><circle cx="505" cy="280" r="18" fill="#ffb066"/><circle cx="555" cy="325" r="12" fill="#e8700a"/>';
+    s += '<ellipse cx="530" cy="300" rx="120" ry="22" fill="none" stroke="#ffe0a8" stroke-width="8" transform="rotate(-15 530 300)"/>';
+    s += '<circle cx="90" cy="80" r="34" fill="#e9ecef"/><circle cx="80" cy="72" r="8" fill="#ced4da"/><circle cx="102" cy="92" r="6" fill="#ced4da"/>';
+    return s;
+  }
+};
+
+function AUTO(k, d, dod) {
+  var s = '<ellipse cx="320" cy="322" rx="170" ry="12" fill="#000" opacity=".25"/>';
+  var body = 'M150 290 Q148 238 190 232 L235 226 Q268 168 330 166 L380 166 Q420 168 446 226 L470 232 Q498 238 496 278 L496 290 Q496 304 482 304 L162 304 Q150 304 150 290Z';
+  s += '<path d="' + body + '" fill="' + k + '"/><path d="' + body + '" fill="url(#blacha)"/>';
+  s += '<path d="M150 276 H496 V290 Q496 304 482 304 H162 Q150 304 150 290Z" fill="' + d + '"/>';
+  s += '<path d="M250 228 Q276 182 322 180 V228Z" fill="#cfeeff"/><path d="M336 180 H378 Q408 184 428 228 H336Z" fill="#cfeeff"/>';
+  s += '<path d="M262 220 l30 -30 M276 222 l22 -22" stroke="#fff" stroke-width="5" opacity=".7"/>';
+  s += '<path d="M329 230 V276" stroke="' + d + '" stroke-width="3"/><rect x="340" y="240" width="22" height="6" rx="3" fill="' + d + '"/>';
+  s += '<ellipse cx="488" cy="252" rx="9" ry="12" fill="#fff59d" stroke="' + d + '" stroke-width="2"/><rect x="150" y="246" width="10" height="16" rx="3" fill="#ff6b6b"/>';
+  [222, 420].forEach(function (x) { s += '<g class="kolo" style="transform-origin:' + x + 'px 304px"><circle cx="' + x + '" cy="304" r="34" fill="#2b2b2b"/><circle cx="' + x + '" cy="304" r="17" fill="#cfd4da"/><path d="M' + (x - 17) + ' 304 H' + (x + 17) + ' M' + x + ' 287 V321" stroke="#9aa3ad" stroke-width="4"/><circle cx="' + x + '" cy="304" r="5" fill="#777"/></g>'; });
+  if (dod.oczy) s += oko(392, 204, 13) + oko(418, 204, 13);
+  if (dod.flaga) s += flaga(300, 168, 70);
+  if (dod.balon) s += balon(200, 232, 175, 70);
+  return s;
+}
+function LODZ(k, d, dod) {
+  var s = '';
+  s += '<path d="M318 70 V250" stroke="#8a5a32" stroke-width="9"/>';
+  s += '<path d="M326 78 Q400 150 448 244 H326Z" fill="#fff" stroke="#e1e4e8" stroke-width="3"/><path d="M326 120 Q380 170 410 244" stroke="#e1e4e8" stroke-width="3" fill="none"/>';
+  s += '<path d="M310 100 Q260 170 222 244 H310Z" fill="#fff3c4" stroke="#eadca0" stroke-width="3"/>';
+  var hull = 'M160 248 H500 Q490 280 450 300 H200 Q170 285 160 248Z';
+  s += '<path d="' + hull + '" fill="' + k + '"/><path d="' + hull + '" fill="url(#blacha)"/>';
+  s += '<path d="M160 248 H500 L497 262 H163Z" fill="#fff"/>';
+  [250, 300, 350].forEach(function (x) { s += '<circle cx="' + x + '" cy="279" r="10" fill="#cfeeff" stroke="' + d + '" stroke-width="4"/>'; });
+  if (dod.oczy) s += oko(425, 278, 11) + oko(450, 278, 11);
+  if (dod.flaga) s += flaga(318, 76, 0);
+  if (dod.balon) s += balon(175, 250, 160, 90);
+  return s;
+}
+function RAKIETA(k, d, dod) {
+  var s = '<g class="ogien"><path d="M150 200 L70 170 L96 200 L70 230Z" fill="#ff922b"/><path d="M150 200 L104 184 L118 200 L104 216Z" fill="#ffd43b"/></g>';
+  s += '<path d="M180 160 L150 112 H198 L232 160Z" fill="' + k + '"/><path d="M180 240 L150 288 H198 L232 240Z" fill="' + d + '"/>';
+  var body = 'M160 160 H390 Q470 168 500 200 Q470 232 390 240 H160 Q148 200 160 160Z';
+  s += '<path d="' + body + '" fill="#eef1f5"/><path d="M390 160 Q470 168 500 200 Q470 232 390 240Z" fill="' + k + '"/>';
+  s += '<path d="' + body + '" fill="url(#blacha)"/><rect x="250" y="160" width="20" height="80" fill="' + k + '"/>';
+  s += '<circle cx="340" cy="198" r="24" fill="#cfeeff" stroke="#8a97a8" stroke-width="8"/><path d="M328 190 l12 -10" stroke="#fff" stroke-width="5"/>';
+  s += '<rect x="146" y="176" width="14" height="48" rx="4" fill="#8a97a8"/>';
+  if (dod.oczy) s += oko(430, 190, 11) + oko(456, 190, 11);
+  if (dod.flaga) s += flaga(300, 160, 60);
+  if (dod.balon) s += balon(220, 160, 200, 50);
+  return s;
+}
+
+function rysuj() {
+  var t = wart('typ'), kol = wart('kolor') || '#a9b3bf', d = ciemniej(kol, 0.72), dod = {};
+  [].forEach.call(f.querySelectorAll('input[name=dod]:checked'), function (x) { dod[x.value] = 1; });
+  tlo.innerHTML = TLA[t || '']();
+  var s = '';
+  if (t === 'auto') s = AUTO(kol, d, dod);
+  else if (t === 'lodz') s = LODZ(kol, d, dod);
+  else if (t === 'rakieta') s = RAKIETA(kol, d, dod);
+  if (t && dod.gwiazdki) s = gwiazda(130, 90, 22) + gwiazda(520, 60, 16) + gwiazda(560, 150, 26) + gwiazda(90, 200, 14) + s;
+  g.innerHTML = s;
+  przod.innerHTML = t === 'lodz' ? '<path d="M0 296 q40 -14 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 V400 H0Z" fill="#2f86cc" opacity=".92"/><path d="M0 296 q40 -14 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0" stroke="#bde4ff" stroke-width="5" fill="none"/>' : '';
+  document.getElementById('scena-p').setAttribute('class', t ? 'typ-' + t : '');
+  btn.disabled = !(t && wart('kolor'));
+}
+f.addEventListener('change', rysuj); rysuj();
+btn.addEventListener('click', function () {
+  btn.disabled = true;
+  var sc = document.getElementById('scena-p'); sc.classList.add('jedzie');
   g.classList.add('jedzie');
-  setTimeout(function(){g.classList.remove('jedzie');g.classList.add('wraca');void g.getBoundingClientRect();g.classList.remove('wraca');},1500);
-  setTimeout(function(){if(o)o.setAttribute('opacity','0');btn.disabled=false;Naklejki.daj('pojazd')},3000);
+  setTimeout(function () { g.classList.remove('jedzie'); g.classList.add('wraca'); void g.getBoundingClientRect(); g.classList.remove('wraca'); }, 1500);
+  setTimeout(function () { sc.classList.remove('jedzie'); btn.disabled = false; Naklejki.daj('pojazd'); }, 3000);
 });
 
 }
