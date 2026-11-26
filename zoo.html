@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zoo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%90%9D%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head><body class="">
+<nav class="pasek"><div class="okruszki"><a href="index.html"><span class="ik">🏠</span>MIASTO</a><span class="strz">›</span><span class="tu"><span class="ik">🦁</span>ZOO</span></div>
+<a class="album-btn" href="album.html"><span class="ik">📒</span><span id="licznik">0/9</span></a></nav>
+
+<main class="zoo" id="gora">
+  <div class="brama"><span class="napis">ZOO</span></div>
+  <span class="strzalka-dol">⬇️</span>
+  <section class="strefa"><h2>NIEBO</h2><div class="zwierzeta"><button class="mini" data-z="🦜" data-n="PAPUGA" aria-label="PAPUGA">🦜</button><button class="mini" data-z="🦅" data-n="ORZEŁ" aria-label="ORZEŁ">🦅</button><button class="mini" data-z="🦉" data-n="SOWA" aria-label="SOWA">🦉</button></div></section><section class="strefa"><h2>SAWANNA</h2><div class="zwierzeta"><button class="mini" data-z="🦁" data-n="LEW" aria-label="LEW">🦁</button><button class="mini" data-z="🦒" data-n="ŻYRAFA" aria-label="ŻYRAFA">🦒</button><button class="mini" data-z="🐘" data-n="SŁOŃ" aria-label="SŁOŃ">🐘</button><button class="mini" data-z="🦓" data-n="ZEBRA" aria-label="ZEBRA">🦓</button></div></section><section class="strefa"><h2>DŻUNGLA</h2><div class="zwierzeta"><button class="mini" data-z="🐒" data-n="MAŁPA" aria-label="MAŁPA">🐒</button><button class="mini" data-z="🐍" data-n="WĄŻ" aria-label="WĄŻ">🐍</button><button class="mini" data-z="🐅" data-n="TYGRYS" aria-label="TYGRYS">🐅</button><button class="mini" data-z="🦛" data-n="HIPOPOTAM" aria-label="HIPOPOTAM">🦛</button></div></section><section class="strefa"><h2>WODA</h2><div class="zwierzeta"><button class="mini" data-z="🐬" data-n="DELFIN" aria-label="DELFIN">🐬</button><button class="mini" data-z="🐳" data-n="WIELORYB" aria-label="WIELORYB">🐳</button><button class="mini" data-z="🐢" data-n="ŻÓŁW" aria-label="ŻÓŁW">🐢</button><button class="mini" data-z="🦈" data-n="REKIN" aria-label="REKIN">🦈</button></div></section><section class="strefa"><h2>GŁĘBINA</h2><div class="zwierzeta"><button class="mini" data-z="🐙" data-n="OŚMIORNICA" aria-label="OŚMIORNICA">🐙</button><button class="mini" data-z="🦀" data-n="KRAB" aria-label="KRAB">🦀</button><button class="mini" data-z="🐡" data-n="RYBA" aria-label="RYBA">🐡</button></div></section>
+  <section class="dno">
+    <div class="wodorosty">🌿🌱🌿</div>
+    <button class="muszla" id="muszla" aria-label="muszla">🐚</button>
+    <a class="do-gory klik" href="#gora">⬆️ DO GÓRY</a>
+  </section>
+</main>
+<div class="lupa" id="lupa" hidden><div class="lupa-karta">
+  <button class="zamknij" id="zamknij" aria-label="zamknij">✕</button>
+  <div class="lupa-obraz" id="lupa-obraz"></div><div class="lupa-nazwa" id="lupa-nazwa"></div>
+</div></div>
+<script src="naklejki.js"></script>
+<script>
+{
+var lupa=document.getElementById('lupa');
+document.querySelectorAll('.mini').forEach(function(b){b.addEventListener('click',function(){
+  document.getElementById('lupa-obraz').textContent=b.dataset.z;
+  document.getElementById('lupa-nazwa').textContent=b.dataset.n;
+  lupa.hidden=false;
+})});
+function zamknij(){ if(lupa.hidden) return; lupa.hidden=true; setTimeout(function(){Naklejki.daj('lupa')},300); }
+document.getElementById('zamknij').addEventListener('click',zamknij);
+lupa.addEventListener('click',function(e){ if(e.target===lupa) zamknij(); });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') zamknij(); });
+document.getElementById('muszla').addEventListener('click',function(){
+  this.textContent='💎'; Naklejki.daj('skarb');
+});
+
+}
+</script>
+</body></html>

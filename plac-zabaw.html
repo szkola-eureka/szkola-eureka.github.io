@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plac zabaw</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%90%9D%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head><body class="">
+<nav class="pasek"><div class="okruszki"><a href="index.html"><span class="ik">🏠</span>MIASTO</a><span class="strz">›</span><span class="tu"><span class="ik">🎠</span>PLAC ZABAW</span></div>
+<a class="album-btn" href="album.html"><span class="ik">📒</span><span id="licznik">0/9</span></a></nav>
+
+<main class="scena plac">
+<h1 class="tytul">🎠 PLAC ZABAW</h1>
+<div class="atrakcje">
+  <a class="atrakcja klik" href="memory.html" style="--k:#ff9f1c"><span class="ik">🃏</span><b>PARY</b></a>
+  <a class="atrakcja klik" href="balony.html" style="--k:#e255a1"><span class="ik">🎈</span><b>BALONY</b></a>
+  <div class="atrakcja" style="--k:#4dabf7"><span class="hustawka" id="hus">🧒</span><br><b>HUŚTAWKA</b></div>
+</div>
+</main>
+<script src="naklejki.js"></script>
+<script>
+{
+var h=document.getElementById('hus');
+h.addEventListener('click',function(){h.classList.remove('leci');void h.offsetWidth;h.classList.add('leci')});
+
+}
+</script>
+</body></html>

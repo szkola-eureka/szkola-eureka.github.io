@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biblioteka</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%90%9D%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head><body class="">
+<nav class="pasek"><div class="okruszki"><a href="index.html"><span class="ik">🏠</span>MIASTO</a><span class="strz">›</span><span class="tu"><span class="ik">📚</span>BIBLIOTEKA</span></div>
+<a class="album-btn" href="album.html"><span class="ik">📒</span><span id="licznik">0/9</span></a></nav>
+
+<main class="scena biblio">
+<h1 class="tytul">📚 BIBLIOTEKA</h1>
+<div class="postep" id="postep"></div>
+<div class="regal"><div class="polka"><div class="ksiazki"><a class="grzbiet klik" href="polka-las.html" style="background:#3f8f4a">LAS</a><a class="grzbiet klik" href="polka-morze.html" style="background:#2f7fc1">MORZE</a><a class="grzbiet klik" href="polka-niebo.html" style="background:#7d5bd1">NIEBO</a></div></div></div>
+<div class="lista-slow"><a class="link-tekst" href="polka-las.html">LAS</a><a class="link-tekst" href="polka-morze.html">MORZE</a><a class="link-tekst" href="polka-niebo.html">NIEBO</a></div>
+</main>
+<script src="naklejki.js"></script>
+<script>
+{
+function postep(){var n=0;try{n=JSON.parse(localStorage.getItem('miasteczko-ksiazki')||'[]').length}catch(e){}
+  var el=document.getElementById('postep');if(el){var h='';for(var i=0;i<3;i++)h+=i<n?'📗':'⬜';el.textContent=h;}}
+window.addEventListener('pageshow',postep);postep();
+
+}
+</script>
+</body></html>

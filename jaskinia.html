@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jaskinia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%90%9D%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head><body class="">
+
+<main class="jaskinia" id="j">
+  <span class="ukryte" style="left:12%;top:30%">🦇</span><span class="ukryte" style="left:70%;top:18%">🦇</span><span class="ukryte" style="left:30%;top:70%">💎</span><span class="ukryte" style="left:85%;top:60%">🕷️</span><span class="ukryte" style="left:50%;top:40%">👀</span><span class="ukryte" style="left:75%;top:82%">💎</span><span class="ukryte" style="left:20%;top:55%">🦇</span><span class="ukryte" style="left:60%;top:75%">🐸</span>
+  <div class="swiatlo" id="sw"></div>
+  <span class="latarka" id="lat">🔦</span>
+  <div class="wroc"><span class="strz-gora">↖</span><span class="ikona-wstecz">←</span><b>WRÓĆ</b></div>
+</main>
+<script src="naklejki.js"></script>
+<script>
+{
+try{sessionStorage.setItem('byl-w-jaskini','1')}catch(e){}
+var sw=document.getElementById('sw'),lat=document.getElementById('lat');
+document.addEventListener('mousemove',function(e){
+  sw.style.setProperty('--x',e.clientX+'px');sw.style.setProperty('--y',e.clientY+'px');
+  lat.style.left=e.clientX+'px';lat.style.top=e.clientY+'px';
+});
+
+}
+</script>
+</body></html>

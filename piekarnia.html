@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piekarnia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%90%9D%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head><body class="">
+<nav class="pasek"><div class="okruszki"><a href="index.html"><span class="ik">🏠</span>MIASTO</a><span class="strz">›</span><span class="tu"><span class="ik">🧁</span>PIEKARNIA</span></div>
+<a class="album-btn" href="album.html"><span class="ik">📒</span><span id="licznik">0/9</span></a></nav>
+
+<main class="scena piekarnia">
+<h1 class="tytul">🧁 PIEKARNIA</h1>
+<div class="piek-uklad">
+  <div class="wybory"><div class="wybor"><span class="ik">🍰</span><label for="ciasto">CIASTO</label>
+<select id="ciasto"><option value="" selected disabled>?</option><option value="#7a4a2a">CZEKOLADA</option><option value="#f48fb1">TRUSKAWKA</option><option value="#f6dc9b">WANILIA</option><option value="#8e7cc3">JAGODA</option></select></div><div class="wybor"><span class="ik">🍦</span><label for="krem">KREM</label>
+<select id="krem"><option value="" selected disabled>?</option><option value="#ffffff">BIAŁY</option><option value="#ffb3d1">RÓŻOWY</option><option value="#ffe066">ŻÓŁTY</option><option value="#a8e6cf">MIĘTOWY</option></select></div><div class="wybor"><span class="ik">🍓</span><label for="owoce">OWOCE</label>
+<select id="owoce"><option value="" selected disabled>?</option><option value="🍓">TRUSKAWKI</option><option value="🍒">WIŚNIE</option><option value="🍋">CYTRYNY</option><option value="🍌">BANANY</option></select></div><div class="wybor"><span class="ik">🕯️</span><label for="swieczki">ŚWIECZKI</label>
+<select id="swieczki"><option value="" selected disabled>?</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option></select></div>
+    <div style="text-align:center"><button class="duzy-btn" id="upiecz" disabled>🔥 UPIECZ</button></div>
+  </div>
+  <div class="tort-box">
+  <svg viewBox="0 0 400 400" id="tort" aria-label="tort">
+    <ellipse cx="200" cy="350" rx="170" ry="26" fill="#d9d2c5"/>
+    <ellipse cx="200" cy="342" rx="160" ry="22" fill="#f4efe6"/>
+    <g id="swiece"></g>
+    <rect id="spod" x="70" y="200" width="260" height="140" rx="16" fill="none" stroke="#c9b69a" stroke-width="6" stroke-dasharray="16 12"/>
+    <path id="krem" d="" fill="none"/>
+    <g id="owocki" font-size="40" text-anchor="middle"></g>
+    <text id="pytajnik" x="200" y="290" font-size="90" text-anchor="middle" fill="#c9b69a" font-weight="800">?</text>
+  </svg>
+  </div>
+</div>
+</main>
+<script src="naklejki.js"></script>
+<script>
+{
+var $=function(i){return document.getElementById(i)};
+var NS='http://www.w3.org/2000/svg';
+function rysuj(){
+  var c=$('ciasto').value,k=$('krem').value,o=$('owoce').value,s=+$('swieczki').value||0;
+  var spod=$('spod');
+  if(c){spod.setAttribute('fill',c);spod.setAttribute('stroke','rgba(0,0,0,.15)');spod.removeAttribute('stroke-dasharray');}
+  $('pytajnik').style.display=(c||k||o||s)?'none':'';
+  var krem=$('krem');
+  if(k){krem.setAttribute('d','M66 206 Q66 190 86 190 H314 Q334 190 334 206 V222 Q318 246 302 222 Q286 252 268 222 Q250 246 232 222 Q214 254 196 222 Q178 246 160 222 Q142 252 124 222 Q106 246 88 222 Q76 240 66 222 Z');krem.setAttribute('fill',k);krem.setAttribute('stroke','rgba(0,0,0,.12)');krem.setAttribute('stroke-width','3');}
+  var g=$('owocki');g.innerHTML='';
+  if(o){[100,150,200,250,300].forEach(function(x,i){var t=document.createElementNS(NS,'text');t.setAttribute('x',x);t.setAttribute('y',i%2?202:196);t.textContent=o;g.appendChild(t)});}
+  var sw=$('swiece');sw.innerHTML='';
+  for(var i=0;i<s;i++){var x=200+(i-(s-1)/2)*34;
+    sw.innerHTML+='<rect x="'+(x-7)+'" y="120" width="14" height="72" rx="4" fill="'+['#ff6b6b','#4dabf7','#ffd43b','#69db7c','#da77f2'][i%5]+'"/>'
+      +'<path class="plomien" d="M'+x+' 92 Q'+(x+12)+' 108 '+x+' 118 Q'+(x-12)+' 108 '+x+' 92Z" fill="#ffb627"/>';}
+  $('upiecz').disabled=!(c&&k&&o&&s);
+}
+['ciasto','krem','owoce','swieczki'].forEach(function(i){$(i).addEventListener('change',rysuj)});
+rysuj();
+$('upiecz').addEventListener('click',function(){
+  $('tort').classList.add('palace');
+  setTimeout(function(){Naklejki.daj('tort')},900);
+});
+
+}
+</script>
+</body></html>

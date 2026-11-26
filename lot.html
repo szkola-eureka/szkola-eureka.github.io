@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lot balonem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%90%9D%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head><body class="">
+<nav class="pasek"><div class="okruszki"><a href="index.html"><span class="ik">🏠</span>MIASTO</a><span class="strz">›</span><span class="tu"><span class="ik">🎈</span>LOT</span></div>
+<a class="album-btn" href="album.html"><span class="ik">📒</span><span id="licznik">0/9</span></a></nav>
+
+<main class="lot-wrap" id="wrap">
+  <canvas id="gra"></canvas>
+  <div class="lot-wynik"><span>⭐ <b id="pkt">0</b></span><span class="rekord">🏆 <b id="rek">0</b></span></div>
+  <div class="zamek" id="zamek" hidden>
+    <div class="zamek-karta"><div style="font-size:110px">🔒</div>
+    <div style="font-size:40px">📒 <span id="zam-ile"></span></div>
+    <a class="duzy-btn klik" href="album.html">📒 ALBUM</a></div>
+  </div>
+</main>
+<script src="naklejki.js"></script>
+<script>
+{var cv = document.getElementById('gra'), cx = cv.getContext('2d'), wrap = document.getElementById('wrap');
+var W = 0, H = 0, S = 1, DPR = Math.min(window.devicePixelRatio || 1, 2);
+function rozmiar() {
+  W = wrap.clientWidth; H = wrap.clientHeight; S = H / 700;
+  cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+new ResizeObserver(rozmiar).observe(wrap); rozmiar();
+
+var pelny = Naklejki.ile() === Naklejki.lista.length;
+if (!pelny) {
+  document.getElementById('zamek').hidden = false;
+  document.getElementById('zam-ile').textContent = Naklejki.ile() + ' / ' + Naklejki.lista.length;
+  wrap.style.cursor = 'auto';
+}
+
+var REK = 'miasteczko-lot-rekord', rekord = 0;
+try { rekord = +localStorage.getItem(REK) || 0; } catch (e) {}
+document.getElementById('rek').textContent = rekord;
+
+var pkt = 0, mysz = H / 2, balon = { y: H / 2, vy: 0, trzes: 0 }, rzeczy = [], dymki = [], iskry = [], czas = 0, odSpawnu = 0;
+var przes = [0, 0, 0];
+var chmury = []; for (var i = 0; i < 6; i++) chmury.push({ x: Math.random() * 1600, y: Math.random() * 0.5, s: 0.5 + Math.random() * 0.7 });
+var gwiazdyNieba = []; for (i = 0; i < 70; i++) gwiazdyNieba.push({ x: Math.random(), y: Math.random() * 0.6, f: Math.random() * 6 });
+
+function ustawMysz(y) { var r = wrap.getBoundingClientRect(); mysz = Math.max(60 * S, Math.min(H - 60 * S, y - r.top)); }
+wrap.addEventListener('mousemove', function (e) { ustawMysz(e.clientY); });
+wrap.addEventListener('touchmove', function (e) { ustawMysz(e.touches[0].clientY); e.preventDefault(); }, { passive: false });
+
+// ---- kolory pory dnia: dzień → zachód → noc → dzień (co 30 punktów) ----
+var PORY = [['#5dbdf5', '#c9edff', '#8fd16b'], ['#ff8a5c', '#ffd29a', '#6fae58'], ['#141a46', '#3b3f8f', '#2f5d3a']];
+function mieszaj(a, b, t) {
+  var pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+  var r = ((pa >> 16) & 255) * (1 - t) + ((pb >> 16) & 255) * t, g = ((pa >> 8) & 255) * (1 - t) + ((pb >> 8) & 255) * t, bl = (pa & 255) * (1 - t) + (pb & 255) * t;
+  return 'rgb(' + (r | 0) + ',' + (g | 0) + ',' + (bl | 0) + ')';
+}
+function pora() {
+  var f = pkt / 30, n = Math.floor(f), i = n % 3, t = n === 0 ? 1 : Math.min(1, (f - n) * 3); // płynne przejście na początku każdej pory
+  var a = PORY[(i + 2) % 3], b = PORY[i];
+  return [0, 1, 2].map(function (k) { return mieszaj(a[k], b[k], t); }).concat([i === 2 ? t : (i === 0 ? 1 - t : 0)]);
+}
+
+function chmura(x, y, s, kol) {
+  cx.fillStyle = kol; cx.beginPath();
+  cx.ellipse(x, y, 60 * s, 24 * s, 0, 0, 7); cx.arc(x - 22 * s, y - 14 * s, 24 * s, 0, 7); cx.arc(x + 18 * s, y - 22 * s, 30 * s, 0, 7); cx.fill();
+}
+function wzgorza(off, y0, amp, dl, kol) {
+  cx.fillStyle = kol; cx.beginPath(); cx.moveTo(0, H);
+  for (var x = 0; x <= W + 20; x += 20) cx.lineTo(x, y0 + Math.sin((x + off) / dl) * amp + Math.sin((x + off) / (dl * 0.37)) * amp * 0.3);
+  cx.lineTo(W, H); cx.fill();
+}
+function domki(off, y0, kol) {
+  cx.fillStyle = kol;
+  var krok = 90 * S, start = -((off % krok) + krok);
+  for (var x = start; x < W + krok; x += krok) {
+    var n = Math.floor((x + off) / krok), h = (20 + (Math.abs(n * 7919) % 30)) * S, w = 44 * S;
+    cx.fillRect(x, y0 - h, w, h);
+    cx.beginPath(); cx.moveTo(x - 5 * S, y0 - h); cx.lineTo(x + w / 2, y0 - h - 22 * S); cx.lineTo(x + w + 5 * S, y0 - h); cx.fill();
+    if (Math.abs(n) % 4 === 1) { cx.fillRect(x + w * 0.35, y0 - h - 50 * S, w * 0.3, 30 * S); }
+  }
+}
+
+function rysujBalon(y, tilt, trzes) {
+  var x = W * 0.22 + (trzes > 0 ? Math.sin(trzes * 2) * 8 : 0), r = 62 * S;
+  cx.save(); cx.translate(x, y); cx.rotate(tilt);
+  cx.strokeStyle = '#7a4f24'; cx.lineWidth = 3 * S;
+  cx.beginPath(); cx.moveTo(-18 * S, r * 0.95); cx.lineTo(-14 * S, r * 1.45); cx.moveTo(18 * S, r * 0.95); cx.lineTo(14 * S, r * 1.45); cx.stroke();
+  cx.fillStyle = '#b07a45'; cx.fillRect(-22 * S, r * 1.42, 44 * S, 30 * S);
+  cx.fillStyle = '#8a5a32'; cx.fillRect(-22 * S, r * 1.42, 44 * S, 7 * S);
+  cx.font = (30 * S) + 'px serif'; cx.textAlign = 'center'; cx.fillText('🐝', 0, r * 1.47);
+  cx.save(); cx.beginPath();
+  cx.moveTo(0, -r); cx.bezierCurveTo(-r * 1.15, -r, -r * 1.05, r * 0.45, -r * 0.3, r); cx.lineTo(r * 0.3, r); cx.bezierCurveTo(r * 1.05, r * 0.45, r * 1.15, -r, 0, -r);
+  cx.clip();
+  var kol = ['#e5484d', '#ffd43b', '#4dabf7', '#ffd43b', '#e5484d'];
+  for (var i = 0; i < 5; i++) { cx.fillStyle = kol[i]; cx.fillRect(-r * 1.2 + i * r * 0.48, -r * 1.1, r * 0.5, r * 2.2); }
+  cx.fillStyle = 'rgba(255,255,255,.3)'; cx.beginPath(); cx.ellipse(-r * 0.4, -r * 0.35, r * 0.15, r * 0.4, -0.3, 0, 7); cx.fill();
+  cx.restore(); cx.restore();
+  return { x: x, y: y - 5 * S, r: r * 0.9 };
+}
+
+var TYPY = [
+  { z: '⭐', p: 1, waga: 60 }, { z: '🍯', p: 3, waga: 14 }, { z: '💎', p: 5, waga: 6 }, { z: 'burza', p: 0, waga: 20 }
+];
+function losuj() {
+  var bonus = Math.min(15, pkt / 4), suma = 0, lista = TYPY.map(function (t) { var w = t.z === 'burza' ? t.waga + bonus : t.waga; suma += w; return w; });
+  var r = Math.random() * suma;
+  for (var i = 0; i < TYPY.length; i++) { if ((r -= lista[i]) < 0) return TYPY[i]; }
+  return TYPY[0];
+}
+function spawn() {
+  var t = losuj();
+  rzeczy.push({ t: t, x: W + 60 * S, y: (70 + Math.random() * (H / S - 170)) * S, faza: Math.random() * 6, r: (t.z === 'burza' ? 48 : 30) * S });
+}
+
+function wybuch(x, y, ile, kolory) {
+  for (var i = 0; i < ile; i++) {
+    var a = Math.random() * 6.28, v = (2 + Math.random() * 5) * S;
+    iskry.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, z: 60, k: kolory[i % kolory.length] });
+  }
+}
+function fajerwerki() {
+  for (var j = 0; j < 4; j++) wybuch(W * (0.3 + Math.random() * 0.6), H * (0.15 + Math.random() * 0.35), 40, [['#ff6b8a', '#ffd43b', '#fff'], ['#4dabf7', '#a5f3fc', '#fff'], ['#69db7c', '#ffd43b'], ['#c084fc', '#ff922b']][j]);
+}
+
+var ostatni = 0;
+function klatka(ts) {
+  var dt = ostatni ? Math.min(3, (ts - ostatni) / 16.7) : 1; ostatni = ts; czas += dt;
+  var p = pora(), noc = p[3];
+  var g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, p[0]); g.addColorStop(1, p[1]);
+  cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  if (noc > 0.05) {
+    cx.fillStyle = '#fff';
+    gwiazdyNieba.forEach(function (s) { cx.globalAlpha = noc * (0.5 + 0.5 * Math.sin(czas / 20 + s.f)); cx.fillRect(s.x * W, s.y * H, 2.5 * S, 2.5 * S); });
+    cx.globalAlpha = 1;
+    cx.fillStyle = '#fff6c8'; cx.beginPath(); cx.arc(W * 0.82, H * 0.16, 34 * S, 0, 7); cx.fill();
+    cx.fillStyle = p[0]; cx.beginPath(); cx.arc(W * 0.82 + 14 * S, H * 0.16 - 8 * S, 30 * S, 0, 7); cx.fill();
+  } else { cx.fillStyle = '#ffd43b'; cx.beginPath(); cx.arc(W * 0.82, H * 0.16, 40 * S, 0, 7); cx.fill(); }
+
+  var v = pelny ? (3.2 + Math.min(4, pkt * 0.03)) * S * dt : 1.2 * S * dt;
+  przes[0] += v * 0.2; przes[1] += v * 0.45; przes[2] += v * 0.8;
+  chmury.forEach(function (c) {
+    c.x -= v * 0.3 * c.s; if (c.x < -150) { c.x = W + 150; c.y = Math.random() * 0.5; }
+    chmura(c.x, c.y * H + 40 * S, c.s * S * 1.2, noc > 0.5 ? 'rgba(200,210,255,.25)' : 'rgba(255,255,255,.85)');
+  });
+  wzgorza(przes[0], H * 0.72, 30 * S, 220 * S, mieszaj('#b5e09a', '#2b3d5e', noc));
+  domki(przes[1], H * 0.84, mieszaj('#9fcf86', '#24324f', noc));
+  wzgorza(przes[2], H * 0.88, 18 * S, 140 * S, p[2]);
+  if (noc > 0.5) { // światła w oknach nocą
+    cx.fillStyle = 'rgba(255,220,120,' + noc + ')';
+    var krok = 90 * S, start = -((przes[1] % krok) + krok);
+    for (var x = start; x < W + krok; x += krok) cx.fillRect(x + 16 * S, H * 0.84 - 18 * S, 10 * S, 10 * S);
+  }
+
+  if (pelny) {
+    balon.vy += ((mysz - balon.y) * 0.06 - balon.vy * 0.35) * dt;
+    balon.y += balon.vy * dt;
+    if (balon.trzes > 0) balon.trzes -= dt;
+    odSpawnu += dt;
+    if (odSpawnu > Math.max(26, 48 - pkt * 0.2)) { odSpawnu = 0; spawn(); }
+  } else { balon.y = H / 2 + Math.sin(czas / 30) * 20 * S; }
+  var b = rysujBalon(balon.y, Math.max(-0.25, Math.min(0.25, balon.vy * 0.02)), balon.trzes);
+
+  for (var i = rzeczy.length - 1; i >= 0; i--) {
+    var r = rzeczy[i]; r.x -= v * (r.t.z === 'burza' ? 1.15 : 1); r.faza += 0.05 * dt;
+    var yy = r.y + Math.sin(r.faza) * 10 * S;
+    if (r.t.z === 'burza') {
+      chmura(r.x, yy, 1.1 * S, '#5b6478');
+      cx.font = (36 * S) + 'px serif'; cx.textAlign = 'center'; cx.fillText('⚡', r.x, yy + 40 * S);
+    } else {
+      cx.font = (r.t.z === '⭐' ? 50 : 56) * S + 'px serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+      cx.fillText(r.t.z, r.x, yy); cx.textBaseline = 'alphabetic';
+    }
+    var dx = r.x - b.x, dy = yy - b.y;
+    if (dx * dx + dy * dy < (r.r + b.r * 0.75) * (r.r + b.r * 0.75)) {
+      if (r.t.z === 'burza') { if (balon.trzes <= 0) { balon.trzes = 40; balon.vy += 9 * S; } }
+      else {
+        var przed = pkt; pkt += r.t.p;
+        dymki.push({ x: r.x, y: yy, t: '+' + r.t.p, z: 50 });
+        wybuch(r.x, yy, 12, ['#ffd43b', '#fff', '#ff922b']);
+        document.getElementById('pkt').textContent = pkt;
+        var w = document.querySelector('.lot-wynik'); w.classList.remove('hop'); void w.offsetWidth; w.classList.add('hop');
+        if (Math.floor(przed / 20) < Math.floor(pkt / 20)) fajerwerki();
+        if (pkt > rekord) { rekord = pkt; document.getElementById('rek').textContent = rekord; try { localStorage.setItem(REK, rekord); } catch (e) {} }
+        rzeczy.splice(i, 1); continue;
+      }
+    }
+    if (r.x < -120 * S) rzeczy.splice(i, 1);
+  }
+
+  for (i = iskry.length - 1; i >= 0; i--) {
+    var s = iskry[i]; s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 0.08 * S * dt; s.z -= dt;
+    cx.globalAlpha = Math.max(0, s.z / 60); cx.fillStyle = s.k; cx.fillRect(s.x, s.y, 5 * S, 5 * S);
+    if (s.z <= 0) iskry.splice(i, 1);
+  }
+  cx.globalAlpha = 1;
+  cx.font = '800 ' + (40 * S) + "px 'Baloo 2', sans-serif"; cx.textAlign = 'center';
+  for (i = dymki.length - 1; i >= 0; i--) {
+    var d = dymki[i]; d.y -= 1.2 * S * dt; d.z -= dt;
+    cx.globalAlpha = Math.max(0, d.z / 50); cx.fillStyle = '#fff'; cx.strokeStyle = '#c27a00'; cx.lineWidth = 6 * S;
+    cx.strokeText(d.t, d.x, d.y); cx.fillText(d.t, d.x, d.y);
+    if (d.z <= 0) dymki.splice(i, 1);
+  }
+  cx.globalAlpha = 1;
+  requestAnimationFrame(klatka);
+}
+requestAnimationFrame(klatka);
+
+}
+</script>
+</body></html>

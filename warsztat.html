@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warsztat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%90%9D%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head><body class="">
+<nav class="pasek"><div class="okruszki"><a href="index.html"><span class="ik">🏠</span>MIASTO</a><span class="strz">›</span><span class="tu"><span class="ik">🔧</span>WARSZTAT</span></div>
+<a class="album-btn" href="album.html"><span class="ik">📒</span><span id="licznik">0/9</span></a></nav>
+
+<main class="scena warsztat">
+<h1 class="tytul">🔧 WARSZTAT</h1>
+<div class="warsz-uklad">
+  <form id="f" onsubmit="return false">
+    <fieldset><legend>1. CO?</legend><div class="opcje"><label class="opcja"><input type="radio" name="typ" value="auto">🚗 AUTO</label><label class="opcja"><input type="radio" name="typ" value="rakieta">🚀 RAKIETA</label><label class="opcja"><input type="radio" name="typ" value="lodz">⛵ ŁÓDŹ</label></div></fieldset>
+    <fieldset><legend>2. KOLOR</legend><div class="opcje"><label class="opcja"><input type="radio" name="kolor" value="#e5484d"><span class="kropka" style="background:#e5484d"></span>CZERWONY</label><label class="opcja"><input type="radio" name="kolor" value="#3b82f6"><span class="kropka" style="background:#3b82f6"></span>NIEBIESKI</label><label class="opcja"><input type="radio" name="kolor" value="#facc15"><span class="kropka" style="background:#facc15"></span>ŻÓŁTY</label><label class="opcja"><input type="radio" name="kolor" value="#22c55e"><span class="kropka" style="background:#22c55e"></span>ZIELONY</label></div></fieldset>
+    <fieldset><legend>3. DODATKI</legend><div class="opcje"><label class="opcja"><input type="checkbox" name="dod" value="oczy">👀 OCZY</label><label class="opcja"><input type="checkbox" name="dod" value="gwiazdki">⭐ GWIAZDKI</label><label class="opcja"><input type="checkbox" name="dod" value="flaga">🚩 FLAGA</label><label class="opcja"><input type="checkbox" name="dod" value="balon">🎈 BALON</label></div></fieldset>
+  </form>
+  <div class="garaz">
+    <svg viewBox="0 0 500 320" aria-label="pojazd">
+      <rect x="0" y="270" width="500" height="50" fill="#8d96a0"/>
+      <rect x="0" y="292" width="500" height="6" fill="#fff" stroke-dasharray="30 20" stroke="#fff"/>
+      <g class="pojazd" id="pojazd"></g>
+    </svg>
+    <button class="duzy-btn" id="jedz" disabled>▶ JEDŹ!</button>
+  </div>
+</div>
+</main>
+<script src="naklejki.js"></script>
+<script>
+{
+var f=document.getElementById('f'),g=document.getElementById('pojazd'),btn=document.getElementById('jedz');
+function wart(n){var x=f.querySelector('input[name='+n+']:checked');return x?x.value:''}
+function rysuj(){
+  var t=wart('typ'),k=wart('kolor')||'#cbd5e1',d=[].map.call(f.querySelectorAll('input[name=dod]:checked'),function(x){return x.value});
+  var s='';
+  if(t==='auto'){s='<rect x="120" y="170" width="260" height="80" rx="24" fill="'+k+'"/><path d="M170 172 Q190 110 250 110 Q310 110 330 172Z" fill="'+k+'"/><path d="M190 168 Q205 126 245 126 V168Z M260 126 Q298 126 312 168 H260Z" fill="#dff3ff"/><circle cx="175" cy="255" r="30" fill="#333"/><circle cx="175" cy="255" r="12" fill="#ccc"/><circle cx="325" cy="255" r="30" fill="#333"/><circle cx="325" cy="255" r="12" fill="#ccc"/><circle cx="372" cy="200" r="10" fill="#fff59d"/>';}
+  else if(t==='rakieta'){s='<path d="M120 200 Q120 150 200 150 H340 Q420 160 440 200 Q420 240 340 250 H200 Q120 250 120 200Z" fill="'+k+'"/><path d="M200 150 L160 105 H215 L250 150Z M200 250 L160 295 H215 L250 250Z" fill="#475569"/><circle cx="330" cy="200" r="26" fill="#dff3ff" stroke="#475569" stroke-width="8"/><path id="ogien" d="M120 180 L60 200 L120 220Z" fill="#ff922b" opacity="0"/>';}
+  else if(t==='lodz'){s='<path d="M110 220 H400 L360 270 H150Z" fill="'+k+'"/><rect x="250" y="60" width="10" height="160" fill="#7c5a3a"/><path d="M262 70 L262 205 L370 205Z" fill="#fff" stroke="#ddd" stroke-width="3"/><path d="M248 90 L248 205 L170 205Z" fill="#fef3c7" stroke="#ddd" stroke-width="3"/><path d="M90 275 Q130 260 170 275 T250 275 T330 275 T410 275" stroke="#4dabf7" stroke-width="8" fill="none"/>';}
+  else{s='<text x="250" y="200" font-size="110" text-anchor="middle" fill="#9aa3ad" font-weight="800">?</text>';}
+  if(t){
+    if(d.indexOf('oczy')>=0)s+='<text x="'+(t==='rakieta'?390:t==='lodz'?230:300)+'" y="'+(t==='lodz'?255:215)+'" font-size="46" text-anchor="middle">👀</text>';
+    if(d.indexOf('gwiazdki')>=0)s+='<text x="80" y="90" font-size="40">⭐</text><text x="400" y="70" font-size="34">⭐</text><text x="440" y="140" font-size="28">⭐</text>';
+    if(d.indexOf('flaga')>=0)s+='<text x="'+(t==='lodz'?250:t==='rakieta'?190:230)+'" y="'+(t==='lodz'?62:t==='rakieta'?150:112)+'" font-size="48">🚩</text>';
+    if(d.indexOf('balon')>=0)s+='<text x="'+(t==='lodz'?380:350)+'" y="'+(t==='rakieta'?130:100)+'" font-size="56">🎈</text>';
+  }
+  g.innerHTML=s;
+  btn.disabled=!(t&&wart('kolor'));
+}
+f.addEventListener('change',rysuj);rysuj();
+btn.addEventListener('click',function(){
+  btn.disabled=true;var o=document.getElementById('ogien');if(o)o.setAttribute('opacity','1');
+  g.classList.add('jedzie');
+  setTimeout(function(){g.classList.remove('jedzie');g.classList.add('wraca');void g.getBoundingClientRect();g.classList.remove('wraca');},1500);
+  setTimeout(function(){if(o)o.setAttribute('opacity','0');btn.disabled=false;Naklejki.daj('pojazd')},3000);
+});
+
+}
+</script>
+</body></html>

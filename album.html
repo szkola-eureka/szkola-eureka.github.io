@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Album</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%90%9D%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head><body class="">
+<nav class="pasek"><div class="okruszki"><a href="index.html"><span class="ik">🏠</span>MIASTO</a><span class="strz">›</span><span class="tu"><span class="ik">📒</span>ALBUM</span></div>
+<a class="album-btn" href="album.html"><span class="ik">📒</span><span id="licznik">0/9</span></a></nav>
+
+<main class="album">
+<h1 class="tytul">📒 ALBUM</h1>
+<div class="wynik" id="wynik"></div>
+<div class="strony" id="strony"></div>
+<div style="text-align:center;margin-top:34px"><a class="duzy-btn klik" id="lecimy" href="lot.html" hidden>🎈 LECIMY!</a></div>
+</main>
+<script src="naklejki.js"></script>
+<script>
+{
+function pokaz(){
+  var s=Naklejki.wczytaj(),h='';
+  Naklejki.lista.forEach(function(n){
+    if(s[n.id])h+='<div class="miejsce jest"><span class="ik">'+n.nakl+'</span></div>';
+    else h+='<a class="miejsce puste klik" href="'+n.gdzie+'"><span class="ik">'+n.wsk+'</span></a>';
+  });
+  document.getElementById('strony').innerHTML=h;
+  var ile=Naklejki.ile();
+  var full=ile===Naklejki.lista.length;
+  document.getElementById('wynik').textContent=full?'🏆 WSZYSTKIE! 🏆':'⭐ '+ile+' / '+Naklejki.lista.length;
+  document.getElementById('lecimy').hidden=!full;
+}
+window.addEventListener('pageshow',pokaz);pokaz();
+
+}
+</script>
+</body></html>

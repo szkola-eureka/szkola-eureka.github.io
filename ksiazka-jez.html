@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jeż</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%90%9D%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head><body class="">
+<nav class="pasek"><div class="okruszki"><a href="index.html"><span class="ik">🏠</span>MIASTO</a><span class="strz">›</span><a href="biblioteka.html"><span class="ik">📚</span>BIBLIOTEKA</a><span class="strz">›</span><a href="polka-las.html"><span class="ik">🌲</span>LAS</a><span class="strz">›</span><span class="tu"><span class="ik">🦔</span>JEŻ</span></div>
+<a class="album-btn" href="album.html"><span class="ik">📒</span><span id="licznik">0/9</span></a></nav>
+
+<main class="scena biblio">
+<div class="postep" id="postep" style="margin-top:10px"></div>
+<article class="kartka">
+  <div class="obraz">🦔</div><h1>JEŻ</h1><p>JEŻ MA KOLCE.</p>
+  <div class="wiecej"><span class="ik" style="font-size:44px">👉</span><a class="link-tekst" href="ksiazka-lis.html">LIS</a><a class="link-tekst" href="ksiazka-ptak.html">PTAK</a></div>
+</article>
+</main>
+<script src="naklejki.js"></script>
+<script>
+{
+var K='miasteczko-ksiazki',a=[];try{a=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){}
+if(a.indexOf('jez')<0){a.push('jez');try{localStorage.setItem(K,JSON.stringify(a))}catch(e){}}
+
+function postep(){var n=0;try{n=JSON.parse(localStorage.getItem('miasteczko-ksiazki')||'[]').length}catch(e){}
+  var el=document.getElementById('postep');if(el){var h='';for(var i=0;i<3;i++)h+=i<n?'📗':'⬜';el.textContent=h;}}
+window.addEventListener('pageshow',postep);postep();
+if(a.length>=3)setTimeout(function(){Naklejki.daj('ksiazki')},700);
+}
+</script>
+</body></html>

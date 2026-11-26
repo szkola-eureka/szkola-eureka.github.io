@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%90%9D%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head><body class="">
+<nav class="pasek"><div class="okruszki"><a href="index.html"><span class="ik">🏠</span>MIASTO</a><span class="strz">›</span><a href="plac-zabaw.html"><span class="ik">🎠</span>PLAC ZABAW</a><span class="strz">›</span><span class="tu"><span class="ik">🃏</span>PARY</span></div>
+<a class="album-btn" href="album.html"><span class="ik">📒</span><span id="licznik">0/9</span></a></nav>
+
+<main class="scena plac">
+<h1 class="tytul">🃏 PARY</h1>
+<div class="memory" id="memory"></div>
+<div style="text-align:center;padding-bottom:30px"><button class="duzy-btn" id="znowu" hidden>🔄 JESZCZE RAZ</button></div>
+</main>
+<script src="naklejki.js"></script>
+<script>
+{
+var ZW=['🐶','🐱','🐸','🐰','🐻','🐼'],pole=document.getElementById('memory'),pierwsza=null,blok=false,znalezione=0;
+function tasuj(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function start(){
+  pole.innerHTML='';znalezione=0;pierwsza=null;document.getElementById('znowu').hidden=true;
+  tasuj(ZW.concat(ZW)).forEach(function(z){
+    var b=document.createElement('button');b.className='karta';b.dataset.z=z;
+    b.innerHTML='<span class="tyl">🐝</span><span class="przod"></span>';b.querySelector('.przod').textContent=z;
+    b.addEventListener('click',function(){klik(b)});pole.appendChild(b);
+  });
+}
+function klik(b){
+  if(blok||b.classList.contains('odkryta'))return;
+  b.classList.add('odkryta');
+  if(!pierwsza){pierwsza=b;return}
+  if(pierwsza.dataset.z===b.dataset.z){
+    pierwsza.classList.add('para');b.classList.add('para');pierwsza=null;znalezione++;
+    if(znalezione===ZW.length){setTimeout(function(){Naklejki.daj('memory');document.getElementById('znowu').hidden=false},600)}
+  }else{
+    blok=true;var a=pierwsza;pierwsza=null;
+    setTimeout(function(){a.classList.remove('odkryta');b.classList.remove('odkryta');blok=false},900);
+  }
+}
+document.getElementById('znowu').addEventListener('click',start);
+start();
+
+}
+</script>
+</body></html>
