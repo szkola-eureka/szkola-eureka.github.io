@@ -19,6 +19,12 @@
     <div style="font-size:40px">📒 <span id="zam-ile"></span></div>
     <a class="duzy-btn klik" href="album.html">📒 ALBUM</a></div>
   </div>
+  <div class="zamek" id="koniec" hidden>
+    <div class="zamek-karta"><div style="font-size:100px;line-height:1.1">💥🎈</div>
+    <div style="font-size:52px;font-weight:800">⭐ <span id="kon-pkt">0</span></div>
+    <div style="font-size:34px;font-weight:800;margin-bottom:14px">🏆 <span id="kon-rek">0</span></div>
+    <button class="duzy-btn" id="znowu">🔄 JESZCZE RAZ</button></div>
+  </div>
 </main>
 <script src="naklejki.js"></script>
 <script>
@@ -43,7 +49,15 @@ document.getElementById('rek').textContent = rekord;
 
 var IMG = {};
 function rys(e, x, y, size) { var i = IMG[e]; if (!i) { i = IMG[e] = new Image(); i.src = Naklejki.plik(e); } if (i.complete && i.naturalWidth) cx.drawImage(i, x - size / 2, y - size / 2, size, size); }
-var pkt = 0, mysz = H / 2, balon = { y: H / 2, vy: 0, trzes: 0 }, rzeczy = [], dymki = [], iskry = [], czas = 0, odSpawnu = 0;
+var pkt = 0, mysz = H / 2, balon = { y: H / 2, vy: 0, trzes: 0, rot: 0 }, rzeczy = [], dymki = [], iskry = [], czas = 0, odSpawnu = 0;
+var MAKS = 10, NAPRAWA = 240, uszk = 0, bezKolizji = 0, stan = 'leci', naprawy = [], dym = [];
+// stałe miejsca łat na powłoce balonu (ułamki promienia)
+var LATY = [[-.45, -.35, .3], [.35, -.5, -.4], [.1, .1, .2], [-.3, .45, -.2], [.5, .2, .5], [-.1, -.7, .1], [.25, .6, -.5], [-.6, .05, .4], [.05, -.25, -.3], [.4, -.15, .25]];
+function zacznij() {
+  pkt = 0; uszk = 0; bezKolizji = 0; stan = 'leci'; rzeczy = []; balon.y = H / 2; balon.vy = 0; balon.rot = 0; balon.trzes = 0;
+  document.getElementById('pkt').textContent = 0; document.getElementById('koniec').hidden = true;
+}
+document.getElementById('znowu').addEventListener('click', zacznij);
 var przes = [0, 0, 0];
 var chmury = []; for (var i = 0; i < 6; i++) chmury.push({ x: Math.random() * 1600, y: Math.random() * 0.5, s: 0.5 + Math.random() * 0.7 });
 var gwiazdyNieba = []; for (i = 0; i < 70; i++) gwiazdyNieba.push({ x: Math.random(), y: Math.random() * 0.6, f: Math.random() * 6 });
@@ -85,8 +99,8 @@ function domki(off, y0, kol) {
   }
 }
 
-function rysujBalon(y, tilt, trzes) {
-  var x = W * 0.22 + (trzes > 0 ? Math.sin(trzes * 2) * 8 : 0), r = 62 * S;
+function rysujBalon(y, tilt, trzes, u) {
+  var x = W * 0.22 + (trzes > 0 ? Math.sin(trzes * 2) * 8 : 0), r = 62 * S * (1 - u * 0.028);
   cx.save(); cx.translate(x, y); cx.rotate(tilt);
   cx.strokeStyle = '#7a4f24'; cx.lineWidth = 3 * S;
   cx.beginPath(); cx.moveTo(-18 * S, r * 0.95); cx.lineTo(-14 * S, r * 1.45); cx.moveTo(18 * S, r * 0.95); cx.lineTo(14 * S, r * 1.45); cx.stroke();
@@ -99,6 +113,14 @@ function rysujBalon(y, tilt, trzes) {
   var kol = ['#e5484d', '#ffd43b', '#4dabf7', '#ffd43b', '#e5484d'];
   for (var i = 0; i < 5; i++) { cx.fillStyle = kol[i]; cx.fillRect(-r * 1.2 + i * r * 0.48, -r * 1.1, r * 0.5, r * 2.2); }
   cx.fillStyle = 'rgba(255,255,255,.3)'; cx.beginPath(); cx.ellipse(-r * 0.4, -r * 0.35, r * 0.15, r * 0.4, -0.3, 0, 7); cx.fill();
+  if (u > 0) { cx.fillStyle = 'rgba(40,40,55,' + (u * 0.045) + ')'; cx.fillRect(-r * 1.3, -r * 1.2, r * 2.6, r * 2.4); }
+  for (var j = 0; j < Math.min(u, LATY.length); j++) {
+    var L = LATY[j]; cx.save(); cx.translate(L[0] * r, L[1] * r); cx.rotate(L[2]);
+    cx.fillStyle = '#e9dcc0'; cx.strokeStyle = '#7a6a50'; cx.lineWidth = 2 * S;
+    cx.fillRect(-r * .17, -r * .12, r * .34, r * .24); cx.strokeRect(-r * .17, -r * .12, r * .34, r * .24);
+    cx.beginPath(); cx.moveTo(-r * .1, -r * .06); cx.lineTo(r * .1, r * .06); cx.moveTo(r * .1, -r * .06); cx.lineTo(-r * .1, r * .06); cx.stroke();
+    cx.restore();
+  }
   cx.restore(); cx.restore();
   return { x: x, y: y - 5 * S, r: r * 0.9 };
 }
@@ -156,14 +178,40 @@ function klatka(ts) {
     for (var x = start; x < W + krok; x += krok) cx.fillRect(x + 16 * S, H * 0.84 - 18 * S, 10 * S, 10 * S);
   }
 
-  if (pelny) {
-    balon.vy += ((mysz - balon.y) * 0.06 - balon.vy * 0.35) * dt;
+  if (pelny && stan === 'leci') {
+    var sila = 0.06 * (1 - uszk * 0.05);
+    balon.vy += ((mysz - balon.y) * sila - balon.vy * 0.35 + uszk * 0.12 * S) * dt;
     balon.y += balon.vy * dt;
+    if (balon.y > H - 50 * S) { balon.y = H - 50 * S; balon.vy = Math.min(0, balon.vy); }
     if (balon.trzes > 0) balon.trzes -= dt;
     odSpawnu += dt;
     if (odSpawnu > Math.max(26, 48 - pkt * 0.2)) { odSpawnu = 0; spawn(); }
-  } else { balon.y = H / 2 + Math.sin(czas / 30) * 20 * S; }
-  var b = rysujBalon(balon.y, Math.max(-0.25, Math.min(0.25, balon.vy * 0.02)), balon.trzes);
+    if (uszk > 0) {
+      bezKolizji += dt;
+      if (bezKolizji >= NAPRAWA) {
+        uszk--; bezKolizji = 0;
+        naprawy.push({ x: W * 0.22, y: balon.y - 70 * S, z: 60 });
+        wybuch(W * 0.22, balon.y - 20 * S, 14, ['#69db7c', '#b2f2bb', '#fff']);
+      }
+    } else bezKolizji = 0;
+  } else if (stan === 'spada') {
+    balon.vy += 0.45 * S * dt; balon.y += balon.vy * dt; balon.rot += 0.04 * dt;
+    if (balon.y > H + 220 * S) {
+      stan = 'koniec';
+      document.getElementById('kon-pkt').textContent = pkt; document.getElementById('kon-rek').textContent = rekord;
+      document.getElementById('koniec').hidden = false;
+    }
+  } else if (!pelny) { balon.y = H / 2 + Math.sin(czas / 30) * 20 * S; }
+  if (uszk >= 4 && stan !== 'koniec' && Math.random() < 0.08 * uszk / 10 * dt * 3) dym.push({ x: W * 0.22 + (Math.random() - .5) * 30 * S, y: balon.y - 50 * S, z: 70 });
+  for (var q = dym.length - 1; q >= 0; q--) {
+    var dd = dym[q]; dd.x -= v * 0.6; dd.y -= 0.6 * S * dt; dd.z -= dt;
+    cx.globalAlpha = Math.max(0, dd.z / 70) * 0.6; cx.fillStyle = '#6b6f7a';
+    cx.beginPath(); cx.arc(dd.x, dd.y, (26 - dd.z / 4) * S, 0, 7); cx.fill();
+    if (dd.z <= 0) dym.splice(q, 1);
+  }
+  cx.globalAlpha = 1;
+  var b = stan === 'koniec' ? { x: -999, y: -999, r: 0 } :
+    rysujBalon(balon.y, stan === 'spada' ? balon.rot : Math.max(-0.25, Math.min(0.25, balon.vy * 0.02)), balon.trzes, stan === 'spada' ? MAKS : uszk);
 
   for (var i = rzeczy.length - 1; i >= 0; i--) {
     var r = rzeczy[i]; r.x -= v * (r.t.z === 'burza' ? 1.15 : 1); r.faza += 0.05 * dt;
@@ -176,8 +224,16 @@ function klatka(ts) {
     }
     var dx = r.x - b.x, dy = yy - b.y;
     if (dx * dx + dy * dy < (r.r + b.r * 0.75) * (r.r + b.r * 0.75)) {
-      if (r.t.z === 'burza') { if (balon.trzes <= 0) { balon.trzes = 40; balon.vy += 9 * S; } }
-      else {
+      if (r.t.z === 'burza') {
+        if (stan === 'leci' && balon.trzes <= 0) {
+          balon.trzes = 40; balon.vy += 9 * S; uszk++; bezKolizji = 0;
+          wybuch(r.x, yy, 22, ['#5b6478', '#9aa5b4', '#ffd43b']);
+          rzeczy.splice(i, 1);
+          if (uszk >= MAKS) { stan = 'spada'; balon.vy = -6 * S; }
+          continue;
+        }
+      }
+      else if (stan === 'leci') {
         var przed = pkt; pkt += r.t.p;
         dymki.push({ x: r.x, y: yy, t: '+' + r.t.p, z: 50 });
         wybuch(r.x, yy, 12, ['#ffd43b', '#fff', '#ff922b']);
@@ -205,6 +261,27 @@ function klatka(ts) {
     if (d.z <= 0) dymki.splice(i, 1);
   }
   cx.globalAlpha = 1;
+  for (i = naprawy.length - 1; i >= 0; i--) {
+    var n = naprawy[i]; n.y -= 1 * S * dt; n.z -= dt;
+    cx.globalAlpha = Math.max(0, n.z / 60); rys('🔧', n.x, n.y, 46 * S);
+    if (n.z <= 0) naprawy.splice(i, 1);
+  }
+  cx.globalAlpha = 1;
+  if (pelny && stan !== 'koniec') { // wskaźnik stanu balonu: 10 kratek, zielone = cały, czerwone = uszkodzenia
+    var px = 18, py = 18, pw = 22, ph = 30, gap = 6;
+    cx.fillStyle = 'rgba(255,255,255,.9)'; cx.beginPath(); cx.roundRect ? cx.roundRect(px - 10, py - 10, 56 + MAKS * (pw + gap) + 10, ph + 20, 16) : cx.rect(px - 10, py - 10, 56 + MAKS * (pw + gap) + 10, ph + 20); cx.fill();
+    rys('🎈', px + 18, py + ph / 2, 34);
+    for (var k = 0; k < MAKS; k++) {
+      var kx = px + 44 + k * (pw + gap), zdrowe = k < MAKS - uszk;
+      cx.fillStyle = zdrowe ? (uszk >= 7 ? '#ff922b' : '#40c057') : '#ffe3e3';
+      cx.fillRect(kx, py, pw, ph);
+      if (!zdrowe) { cx.strokeStyle = '#e5484d'; cx.lineWidth = 3; cx.strokeRect(kx + 1.5, py + 1.5, pw - 3, ph - 3); }
+      if (k === MAKS - uszk && uszk > 0 && stan === 'leci') { // naprawa w toku
+        var f = bezKolizji / NAPRAWA; cx.fillStyle = '#8ce99a'; cx.fillRect(kx + 3, py + ph - 3 - (ph - 6) * f, pw - 6, (ph - 6) * f);
+      }
+    }
+    if (uszk >= 7 && stan === 'leci' && Math.floor(czas / 15) % 2) { cx.strokeStyle = '#e5484d'; cx.lineWidth = 4; cx.strokeRect(px - 8, py - 8, 52 + MAKS * (pw + gap) + 6, ph + 16); }
+  }
   requestAnimationFrame(klatka);
 }
 requestAnimationFrame(klatka);
