@@ -33,9 +33,25 @@
 <path d="M0 20 a15 15 0 0 0 30 0z" fill="#e0533f"/><path d="M30 20 a15 15 0 0 0 30 0z" fill="#fff"/><path d="M60 20 a15 15 0 0 0 30 0z" fill="#e0533f"/><path d="M90 20 a15 15 0 0 0 30 0z" fill="#fff"/><path d="M120 20 a15 15 0 0 0 30 0z" fill="#e0533f"/><path d="M150 20 a15 15 0 0 0 30 0z" fill="#fff"/><path d="M180 20 a15 15 0 0 0 30 0z" fill="#e0533f"/><path d="M210 20 a15 15 0 0 0 30 0z" fill="#fff"/><path d="M240 20 a15 15 0 0 0 30 0z" fill="#e0533f"/><path d="M270 20 a15 15 0 0 0 30 0z" fill="#fff"/><path d="M300 20 a15 15 0 0 0 30 0z" fill="#e0533f"/><path d="M330 20 a15 15 0 0 0 30 0z" fill="#fff"/><path d="M360 20 a15 15 0 0 0 30 0z" fill="#e0533f"/><path d="M390 20 a15 15 0 0 0 30 0z" fill="#fff"/><path d="M420 20 a15 15 0 0 0 30 0z" fill="#e0533f"/><path d="M450 20 a15 15 0 0 0 30 0z" fill="#fff"/><path d="M480 20 a15 15 0 0 0 30 0z" fill="#e0533f"/><path d="M510 20 a15 15 0 0 0 30 0z" fill="#fff"/><path d="M540 20 a15 15 0 0 0 30 0z" fill="#e0533f"/><path d="M570 20 a15 15 0 0 0 30 0z" fill="#fff"/>
 <rect x="24" y="128" width="180" height="12" rx="3" fill="#a86d36"/><rect x="30" y="140" width="8" height="18" fill="#8a5a32"/><rect x="190" y="140" width="8" height="18" fill="#8a5a32"/><image href="em-1f956.svg" x="30.0" y="75.8" width="48.0" height="48.0"/><image href="em-1f35e.svg" x="90.0" y="75.8" width="48.0" height="48.0"/><image href="em-1f950.svg" x="150.0" y="75.8" width="48.0" height="48.0"/><rect x="396" y="128" width="180" height="12" rx="3" fill="#a86d36"/><rect x="402" y="140" width="8" height="18" fill="#8a5a32"/><rect x="562" y="140" width="8" height="18" fill="#8a5a32"/><image href="em-1f968.svg" x="402.0" y="75.8" width="48.0" height="48.0"/><image href="em-1f9c1.svg" x="462.0" y="75.8" width="48.0" height="48.0"/><image href="em-1f369.svg" x="522.0" y="75.8" width="48.0" height="48.0"/>
 <circle cx="300" cy="96" r="44" fill="#fff" stroke="#a86d36" stroke-width="6"/>
-<path d="M300 96 V66 M300 96 L320 106" stroke="#2b2a3a" stroke-width="5" stroke-linecap="round"/>
+<g id="wskazowki"><path d="M300 96 V66 M300 96 L320 106" stroke="#2b2a3a" stroke-width="5" stroke-linecap="round"/></g>
 <circle cx="300" cy="230" r="0" fill="url(#blask2)" id="blask"/>
 <g id="tortg"></g>
+<g id="iskry"></g>
+<g id="piec">
+ <g class="para"><circle cx="440" cy="70" r="14" fill="#fff" opacity=".85"/><circle cx="452" cy="44" r="18" fill="#fff" opacity=".7"/><circle cx="466" cy="14" r="22" fill="#fff" opacity=".55"/></g>
+ <rect x="420" y="86" width="40" height="70" fill="#6b7685"/><rect x="414" y="80" width="52" height="12" rx="4" fill="#556070"/>
+ <rect x="70" y="140" width="460" height="276" rx="34" fill="#9aa5b4"/>
+ <rect x="490" y="140" width="40" height="276" rx="20" fill="#7f8a99"/>
+ <rect x="70" y="140" width="460" height="56" rx="28" fill="#b4bdc9"/>
+ <circle cx="130" cy="168" r="14" fill="#556070"/><circle cx="180" cy="168" r="14" fill="#556070"/>
+ <rect x="238" y="158" width="124" height="22" rx="6" fill="#2b2f38"/><text x="300" y="176" font-size="18" text-anchor="middle" fill="#7dff9a" font-weight="800">180°</text>
+ <circle cx="420" cy="168" r="14" fill="#e5484d"/>
+ <rect x="108" y="212" width="384" height="180" rx="24" fill="#3d4452"/>
+ <rect x="126" y="228" width="348" height="148" rx="16" fill="#2b2f38"/>
+ <rect class="zar" x="126" y="228" width="348" height="148" rx="16" fill="#ff8a2a"/>
+ <path d="M150 262 Q300 240 450 262" stroke="#ffd29a" stroke-width="10" fill="none" opacity=".6" class="zar"/>
+ <rect x="180" y="398" width="240" height="10" rx="5" fill="#556070"/>
+</g>
 <rect x="0" y="420" width="600" height="80" fill="#c98a4a"/><rect x="0" y="410" width="600" height="16" fill="#a86d36"/>
 <rect x="20" y="440" width="120" height="44" rx="6" fill="none" stroke="#b07a40" stroke-width="4"/><rect x="170" y="440" width="120" height="44" rx="6" fill="none" stroke="#b07a40" stroke-width="4"/><rect x="320" y="440" width="120" height="44" rx="6" fill="none" stroke="#b07a40" stroke-width="4"/><rect x="470" y="440" width="120" height="44" rx="6" fill="none" stroke="#b07a40" stroke-width="4"/>
 </svg></div>
@@ -86,10 +102,25 @@ function rysuj(){
 }
 ['ciasto','krem','owoce','swieczki'].forEach(function(i){$(i).addEventListener('change',function(){document.querySelector('.sklep-svg').classList.remove('palace');rysuj()})});
 rysuj();
+var svgS=document.querySelector('.sklep-svg'),NS='http://www.w3.org/2000/svg',ISKRY=['⭐','💖','✨','🌟'];
+function iskry(){
+  var g=$('iskry');g.innerHTML='';
+  for(var i=0;i<16;i++){
+    var im=document.createElementNS(NS,'image'),a=Math.PI*(1.05+i/15*0.9),r=200+Math.random()*60,sz=30+Math.random()*22;
+    im.setAttribute('href',Naklejki.plik(ISKRY[i%4]));im.setAttribute('width',sz);im.setAttribute('height',sz);
+    im.setAttribute('x',300-sz/2);im.setAttribute('y',300-sz/2);im.setAttribute('class','iskra-t');
+    im.style.setProperty('--dx',(Math.cos(a)*r).toFixed(0)+'px');im.style.setProperty('--dy',(Math.sin(a)*r*0.75).toFixed(0)+'px');
+    im.style.animationDelay=(Math.random()*.25)+'s';g.appendChild(im);
+  }
+  setTimeout(function(){g.innerHTML=''},2200);
+}
 $('upiecz').addEventListener('click',function(){
-  document.querySelector('.sklep-svg').classList.add('palace');
-  $('blask').setAttribute('r','230');
-  setTimeout(function(){Naklejki.daj('tort')},900);
+  var b=this;b.disabled=true;
+  svgS.classList.remove('palace','gotowe');$('blask').setAttribute('r','0');
+  svgS.classList.add('piecze');
+  setTimeout(function(){svgS.classList.add('palace')},1800);
+  setTimeout(function(){svgS.classList.remove('piecze');svgS.classList.add('gotowe');$('blask').setAttribute('r','230');iskry()},2200);
+  setTimeout(function(){b.disabled=false;Naklejki.daj('tort')},3300);
 });
 
 }
