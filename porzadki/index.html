@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Porządki w komputerze</title>
+<link rel="stylesheet" href="styl.css">
+</head>
+<body>
+<div id="desk">
+  <div id="win" class="window">
+    <div class="titlebar">
+      <span id="tIcon" class="ticon"></span>
+      <span id="tName"></span>
+      <span class="dots"><i></i><i></i><i></i></span>
+    </div>
+    <div class="toolbar">
+      <button id="bBack" class="tbtn" title="Wstecz"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></button>
+      <button id="bUp" class="tbtn" title="W górę"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7" /></svg></button>
+      <div id="crumbs" class="crumbs"></div>
+      <button id="bNew" class="tbtn wide" hidden><img src="ic/1f4c1.svg" alt=""><span>Nowy</span></button>
+    </div>
+    <div class="body">
+      <div id="tree" class="tree"></div>
+      <div id="main" class="main"></div>
+    </div>
+  </div>
+</div>
+<div id="taskbar">
+  <button id="bHome" class="tb" title="Pulpit"><img src="ic/1f5a5.svg" alt=""></button>
+  <div class="sep"></div>
+  <div id="progs" class="progs"></div>
+  <div id="tickets" class="tickets"><img src="ic/1f39f.svg" alt=""><b id="tCount">0</b></div>
+  <div class="sep"></div>
+  <div id="stars" class="stars"></div>
+  <div id="clock" class="clock"></div>
+</div>
+<div id="layer"></div>
+<script src="gra.js"></script>
+</body>
+</html>
