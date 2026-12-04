@@ -28,6 +28,7 @@ const META = {
   'Kwiaty': ['1f337'], 'Zabawki': ['1f9f8'], 'Rakiety': ['1f680'], 'Gwiazdy': ['2b50'], 'Serca': ['2764'],
 };
 const PICK = ['Ryby', 'Kwiaty', 'Zabawki', 'Rakiety', 'Gwiazdy', 'Serca'];
+const REQ = ['Zwierzęta/Ryby', 'Kwiaty', 'Zabawki']; // foldery, które dzieci tworzą same (od etapu 7)
 
 const STAGES = [
   { f: ['Zwierzęta', 'Pojazdy', 'Jedzenie'], p: 'c1 c4 c7 a1 b1 b4 d1 d4 d7', prog: 'memory' },
@@ -100,7 +101,12 @@ function expected(id) {
   return best;
 }
 function inPlay(id) { return S.loc[id] !== undefined; }
-function done(id) { return S.loc[id] !== NOWE && S.loc[id] === expected(id); }
+function needsFolder(id) { return S.stage >= 6 && REQ.includes(P[id]) && !S.folders.includes(P[id]); }
+function done(id) { return S.loc[id] !== NOWE && !needsFolder(id) && S.loc[id] === expected(id); }
+function missingHere() { // brakujące foldery, które da się utworzyć w bieżącym miejscu
+  return S.stage < 6 ? [] : REQ.filter(r => !S.folders.includes(r) && parentOf(r) === cur &&
+    ALL.some(id => inPlay(id) && P[id] === r));
+}
 function waitingUnder(p) {
   return ALL.some(id => inPlay(id) && !done(id) && S.loc[id] !== NOWE &&
     (S.loc[id] === p || S.loc[id].startsWith(p + '/')));
@@ -141,7 +147,7 @@ function render() {
   $('bUp').classList.toggle('off', cur === '');
   const nowy = S.stage >= 6;
   $('bNew').hidden = !nowy;
-  $('bNew').classList.toggle('glow', S.stage === 6 && !STAGES[6].req.every(r => S.folders.includes(r)));
+  $('bNew').classList.toggle('glow', ALL.some(id => inPlay(id) && needsFolder(id)));
   // okruszki
   const chain = []; let q = cur; while (q !== null) { chain.unshift(q); q = parentOf(q); }
   $('crumbs').innerHTML = chain.map((p, i) =>
@@ -166,9 +172,10 @@ function render() {
       (S.hints && p !== NOWE && waitingUnder(p) ? '<span class="dot"></span>' : '') + '</div>';
   });
   photosIn(cur).forEach(id => {
+    const nf = needsFolder(id);
     const bad = S.hints && cur !== NOWE && !done(id);
     h += `<div class="item${sel === id ? ' sel' : ''}" data-photo="${id}" data-drag="${id}"><div class="thumb"><img src="${img(id)}" alt=""></div>` +
-      (bad ? '<span class="badge">?</span>' : '') + '</div>';
+      (nf ? `<span class="badge nf"><img src="ic/1f4c1.svg" alt="">+</span>` : bad ? '<span class="badge">?</span>' : '') + '</div>';
   });
   if (!h) h = `<div class="empty"><img src="ic/${iconOf(cur)}.svg" alt=""></div>`;
   $('main').innerHTML = h;
@@ -218,11 +225,20 @@ function moveFolder(p, to) {
   save(); return true;
 }
 
+// podpowiedź: gdzie i jak utworzyć brakujący folder
+function callHint(id) {
+  const where = parentOf(P[id]);
+  const els = [];
+  if (where !== cur) { const t = document.querySelector(`.tnode[data-go="${where}"]`); if (t) els.push(t); }
+  else els.push($('bNew'));
+  els.forEach(el => { el.classList.remove('call'); void el.offsetWidth; el.classList.add('call'); setTimeout(() => el.classList.remove('call'), 2600); });
+}
+
 function stageDone() {
   const inGame = ALL.filter(inPlay);
   if (!inGame.every(done)) return false;
   const st = STAGES[S.stage];
-  if (st && st.req && !st.req.every(r => S.folders.includes(r))) return false;
+  if (S.stage >= 6 && !REQ.every(r => S.folders.includes(r))) return false;
   return true;
 }
 function afterMove() {
@@ -289,7 +305,9 @@ document.addEventListener('click', e => {
   if (it) {
     sel = it.dataset.photo || 'F:' + it.dataset.folder;
     document.querySelectorAll('#main .item.sel').forEach(x => x.classList.remove('sel'));
-    it.classList.add('sel'); return;
+    it.classList.add('sel');
+    if (it.dataset.photo && needsFolder(it.dataset.photo)) callHint(it.dataset.photo);
+    return;
   }
   const pr = e.target.closest('[data-prog]');
   if (pr) { openProg(pr.dataset.prog, pr); return; }
@@ -321,7 +339,7 @@ function viewer(id) {
 function picker() {
   if (cur === NOWE || cur === KOSZ) { go(''); }
   const m = modal('Nowy folder', '1f4c1', `<div class="picker">${PICK.map(n =>
-    `<button class="pick" data-n="${n}"><img src="ic/${META[n][0]}.svg" alt="">${n}</button>`).join('')}</div>`);
+    `<button class="pick${missingHere().includes((cur === '' ? '' : cur + '/') + n) ? ' need' : ''}" data-n="${n}"><img src="ic/${META[n][0]}.svg" alt="">${n}</button>`).join('')}</div>`);
   m.bg.querySelectorAll('.pick').forEach(b => b.onclick = () => {
     const np = (cur === '' ? '' : cur + '/') + b.dataset.n;
     if (!S.folders.includes(np)) { S.folders.push(np); S.custom[np] = 1; S.freshF.push(np); save(); }

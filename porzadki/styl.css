@@ -127,3 +127,8 @@ canvas.gc{background:#fff;border-radius:12px;border:3px solid #fcd34d;display:bl
 .teacher button.on{background:#dbeafe;border-color:#3b82f6}
 .teacher button.danger{border-color:#fca5a5;background:#fee2e2}
 .teacher small{color:#64748b}
+.badge.nf{background:#a855f7;gap:2px;padding:0 6px 0 4px;font-size:18px}
+.badge.nf img{width:18px;height:18px}
+.call{animation:call .65s ease-in-out 4!important;border-color:#a855f7!important;background:#f3e8ff!important}
+@keyframes call{50%{transform:scale(1.12);box-shadow:0 0 0 8px rgba(168,85,247,.4)}}
+.pick.need{border-color:#a855f7;background:#faf5ff;animation:glow 1.4s ease-in-out infinite}
