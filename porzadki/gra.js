@@ -95,17 +95,24 @@ function childFolders(p) {
   return out;
 }
 function photosIn(p) { return ALL.filter(id => S.loc[id] === p); }
+// folder tworzony przez dzieci liczy się, gdziekolwiek go założą (np. Ryby na Pulpicie)
+function findReq(r) {
+  if (S.folders.includes(r)) return r;
+  const n = nameOf(r);
+  return S.folders.find(f => nameOf(f) === n) || null;
+}
 function expected(id) {
+  if (S.stage >= 6 && REQ.includes(P[id])) { const f = findReq(P[id]); if (f) return f; }
   const segs = P[id].split('/'); let best = '';
   for (let i = 1; i <= segs.length; i++) { const q = segs.slice(0, i).join('/'); if (S.folders.includes(q)) best = q; }
   return best;
 }
 function inPlay(id) { return S.loc[id] !== undefined; }
-function needsFolder(id) { return S.stage >= 6 && REQ.includes(P[id]) && !S.folders.includes(P[id]); }
+function needsFolder(id) { return S.stage >= 6 && REQ.includes(P[id]) && !findReq(P[id]); }
 function done(id) { return S.loc[id] !== NOWE && !needsFolder(id) && S.loc[id] === expected(id); }
 function missingHere() { // brakujące foldery, które da się utworzyć w bieżącym miejscu
-  return S.stage < 6 ? [] : REQ.filter(r => !S.folders.includes(r) && parentOf(r) === cur &&
-    ALL.some(id => inPlay(id) && P[id] === r));
+  return S.stage < 6 || cur === NOWE || cur === KOSZ ? [] :
+    REQ.filter(r => !findReq(r) && ALL.some(id => inPlay(id) && P[id] === r)).map(r => nameOf(r));
 }
 function waitingUnder(p) {
   return ALL.some(id => inPlay(id) && !done(id) && S.loc[id] !== NOWE &&
@@ -227,10 +234,8 @@ function moveFolder(p, to) {
 
 // podpowiedź: gdzie i jak utworzyć brakujący folder
 function callHint(id) {
-  const where = parentOf(P[id]);
-  const els = [];
-  if (where !== cur) { const t = document.querySelector(`.tnode[data-go="${where}"]`); if (t) els.push(t); }
-  else els.push($('bNew'));
+  const els = [$('bNew')];
+  if (cur === NOWE || cur === KOSZ) { const t = document.querySelector('.tnode[data-go=""]'); if (t) els.push(t); }
   els.forEach(el => { el.classList.remove('call'); void el.offsetWidth; el.classList.add('call'); setTimeout(() => el.classList.remove('call'), 2600); });
 }
 
@@ -238,7 +243,7 @@ function stageDone() {
   const inGame = ALL.filter(inPlay);
   if (!inGame.every(done)) return false;
   const st = STAGES[S.stage];
-  if (S.stage >= 6 && !REQ.every(r => S.folders.includes(r))) return false;
+  if (S.stage >= 6 && !REQ.every(findReq)) return false;
   return true;
 }
 function afterMove() {
@@ -339,7 +344,7 @@ function viewer(id) {
 function picker() {
   if (cur === NOWE || cur === KOSZ) { go(''); }
   const m = modal('Nowy folder', '1f4c1', `<div class="picker">${PICK.map(n =>
-    `<button class="pick${missingHere().includes((cur === '' ? '' : cur + '/') + n) ? ' need' : ''}" data-n="${n}"><img src="ic/${META[n][0]}.svg" alt="">${n}</button>`).join('')}</div>`);
+    `<button class="pick${missingHere().includes(n) ? ' need' : ''}" data-n="${n}"><img src="ic/${META[n][0]}.svg" alt="">${n}</button>`).join('')}</div>`);
   m.bg.querySelectorAll('.pick').forEach(b => b.onclick = () => {
     const np = (cur === '' ? '' : cur + '/') + b.dataset.n;
     if (!S.folders.includes(np)) { S.folders.push(np); S.custom[np] = 1; S.freshF.push(np); save(); }
