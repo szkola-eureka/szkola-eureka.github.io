@@ -190,6 +190,7 @@ document.addEventListener('pointerdown', e => {
   const rz = e.target.closest('.rz');
   if (rz && W.resize && !W.isMax) { op = { t: 'rz', d: rz.dataset.d, W, sx: x, sy: y, r0: { x: W.x, y: W.y, w: W.w, h: W.h }, moved: false }; }
   else if (e.target.closest('.tb') && !e.target.closest('.wb')) op = { t: 'mv', W, sx: x, sy: y, r0: { x: W.x, y: W.y, w: W.w, h: W.h }, moved: false };
+  else if (e.target.closest('.wc') && !e.target.closest('.grab')) op = { t: 'body', W, sx: x, sy: y, moved: false };
   if (op) { try { el.setPointerCapture(e.pointerId); } catch (er) {} e.preventDefault(); }
 });
 document.addEventListener('pointermove', e => {
@@ -199,6 +200,7 @@ document.addEventListener('pointermove', e => {
   let dx = x - op.sx, dy = y - op.sy;
   if (!op.moved && Math.hypot(dx, dy) < 4) return;
   op.moved = true;
+  if (op.t === 'body') return;
   if (op.t === 'mv') {
     if (W.isMax) { // przeciągnięcie zmaksymalizowanego okna przywraca je (jak w Windows)
       const fx = op.sx / D.w; Object.assign(W, W.prev); W.isMax = false;
@@ -223,6 +225,7 @@ document.addEventListener('pointermove', e => {
 document.addEventListener('pointerup', () => {
   if (!op) return;
   const o = op; op = null;
+  if (o.moved && o.t === 'body') { wrongDrag(o.W); return; }
   if (o.moved) evt(o.t === 'mv' ? 'moved' : 'resized', o.W);
 });
 document.addEventListener('click', e => {
@@ -248,6 +251,12 @@ document.addEventListener('dblclick', e => {
   toggleMax(t.closest('.w')._w);
 });
 
+// dziecko ciągnie okno za obrazek, a nie za pasek: pasek miga, duszek pokazuje, gdzie złapać
+function wrongDrag(W) {
+  const t = W.el.querySelector('.tb'); t.classList.remove('tbflash'); void t.offsetWidth; t.classList.add('tbflash');
+  if (R && !R.finished && S.hints) { R.demo = true; R.t0 = Date.now(); R.demoWait = 500; lastPtr = 0; }
+}
+
 // ---------- zadania ----------
 let R = null, timers = [];
 const later = (ms, f) => timers.push(setTimeout(f, ms));
@@ -257,6 +266,8 @@ function evt(type, W, extra) {
   if (R.done && R.done()) finishRound();
 }
 function progress() { lastProg = Date.now(); }
+// nowy rodzaj czynności w zadaniu: duszek pokazuje ją od razu
+function phase(wait) { progress(); if (R && S.hints) { R.demo = true; R.t0 = Date.now(); R.demoWait = wait || 1200; } }
 function near(W, r, tol) {
   return !W.isMax && !W.isMin && !W.closed && Math.abs(W.x - r.x) <= tol && Math.abs(W.y - r.y) <= tol &&
     Math.abs(W.x + W.w - r.x - r.w) <= tol && Math.abs(W.y + W.h - r.y - r.h) <= tol;
@@ -340,7 +351,7 @@ function closeRound(nBad, nGood, nHidden) {
   const w = Math.round(baseW() * .78), h = Math.round(w * .78);
   const pos = cells(nBad + nGood, nHidden ? w * 1.5 : w, nHidden ? h * 1.25 : h);
   const bad = [], good = [], an = shuffle(ANIMALS.slice());
-  const mkBad = p => bad.push(mkWin({ icon: '1f47e', title: '', html: psotka(), close: true, x: p[0], y: p[1], w, h }));
+  const mkBad = p => { const W = mkWin({ icon: '1f47e', title: '', html: psotka(), close: true, x: p[0], y: p[1], w, h }); if (!nGood && !nHidden) glowBtn(W, 'x'); bad.push(W); };
   const mkGood = (p, i) => good.push(mkWin({ icon: an[i], title: NAMES[an[i]], html: pic(an[i], 'sun', [['2600', 74, 6, 22]]), close: 'shake', x: p[0], y: p[1], w, h }));
   pos.slice(0, nBad).forEach(mkBad);
   pos.slice(nBad).forEach(mkGood);
@@ -372,7 +383,7 @@ function minRound(n) {
     if (caller || !ws.every(w => w.isMin)) return;
     clearTimeout(tm); tm = setTimeout(() => {
       if (R !== self || caller || !ws.every(w => w.isMin)) return;
-      caller = ws[Math.random() * ws.length | 0]; caller.calling = true; renderApps(); progress();
+      caller = ws[Math.random() * ws.length | 0]; caller.calling = true; renderApps(); phase();
     }, 1500); timers.push(tm);
   }
   const self = {
@@ -401,6 +412,7 @@ function switchRound() {
     const T = seq[k];
     if (T && isFront(T) && !T.wc.querySelector('.grab')) {
       T.wc.insertAdjacentHTML('beforeend', `<img class="grab" src="${ic('2b50')}" alt="" style="position:absolute;right:8%;top:10%;width:${Math.round(bh * .32)}px">`);
+      if (R === self) phase();
     }
     renderApps();
   }
@@ -422,6 +434,7 @@ function switchRound() {
 
 // --- etap 4: maksymalizacja ---
 const STARPOS = [[.07, .13], [.93, .86], [.92, .12], [.08, .87], [.5, .08], [.5, .92]];
+const phase_ = w => phase(w);
 function maxRound(scene, n) {
   const sw = D.w, sh = D.h - TB;
   const stars = shuffle(STARPOS.slice()).slice(0, n);
@@ -430,15 +443,15 @@ function maxRound(scene, n) {
     html: sceneHTML(scene, sw, sh, `left:50%;top:50%;margin-left:${-sw / 2}px;margin-top:${-sh / 2}px`, stars),
     x: Math.round((D.w - bw) / 2), y: Math.round((D.h - bh) / 2 - 20), w: bw, h: bh });
   glowBtn(W, 'max');
-  let got = 0, phase = 0;
+  let got = 0, phase = 0; const phaseDemo = () => phase_();
   return {
     on(type, w, el) {
-      if (type === 'max' && phase === 0) glowBtn(W, null);
-      if (type === 'grab') { sparkle(...elP(el)); el.remove(); got++; progress(); if (got >= n) { phase = 1; glowBtn(W, 'max'); } }
+      if (type === 'max' && phase === 0) { glowBtn(W, null); phaseDemo(); }
+      if (type === 'grab') { sparkle(...elP(el)); el.remove(); got++; progress(); if (got >= n) { phase = 1; glowBtn(W, W.isMax ? 'max' : null); if (W.isMax) phaseDemo(); } }
       if (type === 'unmax' && phase === 1) phase = 2;
       if (type === 'unmax' && phase === 0) glowBtn(W, 'max');
     },
-    done: () => phase === 2,
+    done: () => phase === 2 || (phase === 1 && !W.isMax && !W.isMin),
     hint() {
       if (W.isMin) return { t: 'click', at: appP(W) };
       if (phase === 0) { if (!W.isMax) return { t: 'click', at: btnP(W, 'max') }; const s = W.wc.querySelector('.grab'); return s ? { t: 'click', at: elP(s) } : null; }
@@ -564,7 +577,7 @@ function startRound() {
   const fn = S.stage < LOOP ? STAGES[S.stage].rounds[S.round] : STAGES[S.lap[S.round][0]].rounds[S.lap[S.round][1]];
   R = null;
   const r = fn() || {};
-  R = r; R.t0 = Date.now(); R.demo = S.stage < LOOP && S.round === 0;
+  R = r; R.t0 = Date.now(); R.demo = S.stage < LOOP; R.demoWait = S.round === 0 ? 1400 : 4000;
   lastProg = Date.now(); lastPtr = Date.now();
   renderBar();
 }
@@ -669,7 +682,7 @@ function stopGhost() { gTok++; ghost.style.opacity = 0; ghost.classList.remove('
 setInterval(() => {
   if (!R || R.finished || game || !S.hints || op || ghostBusy || celebrating || document.querySelector('.modalbg')) return;
   const now = Date.now();
-  const due = (R.demo && now - R.t0 > 1400) || now - lastPtr > 6000 || now - lastProg > 16000;
+  const due = (R.demo && now - R.t0 > R.demoWait && now - lastPtr > Math.min(R.demoWait, 3000)) || now - lastPtr > 6000 || now - lastProg > 12000;
   if (!due) return;
   const h = R.hint && R.hint();
   if (!h || (h.t === 'click' && !h.at) || (h.t === 'drag' && (!h.from || !h.to))) return;
