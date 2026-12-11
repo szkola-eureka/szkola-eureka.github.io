@@ -208,15 +208,17 @@ document.addEventListener('pointermove', e => {
       W.x = x - fx * W.w; W.y = 0; op.r0 = { x: W.x, y: W.y, w: W.w, h: W.h }; op.sx = x; op.sy = y; dx = dy = 0;
       evt('unmax', W);
     }
-    W.x = clamp(op.r0.x + dx, -(W.w - 140), D.w - 140);
-    W.y = clamp(op.r0.y + dy, 0, D.h - TB);
+    // okno zawsze w całości na pulpicie: żadna krawędź ani narożnik nie chowa się za brzeg ekranu
+    W.x = clamp(op.r0.x + dx, 0, Math.max(0, D.w - W.w));
+    W.y = clamp(op.r0.y + dy, 0, Math.max(0, D.h - W.h));
   } else {
     const r = op.r0, d = op.d, MW = 200, MH = 150;
     let { x: nx, y: ny, w: nw, h: nh } = r;
-    if (d.includes('e')) nw = clamp(r.w + dx, MW, D.w - r.x);
-    if (d.includes('s')) nh = clamp(r.h + dy, MH, D.h - r.y);
-    if (d.includes('w')) { const v = clamp(dx, -r.x, r.w - MW); nx = r.x + v; nw = r.w - v; }
-    if (d.includes('n')) { const v = clamp(dy, -r.y, r.h - MH); ny = r.y + v; nh = r.h - v; }
+    const XW = W.maxW || 1e9, XH = W.maxH || 1e9; // okna w zadaniach nie rosną ponad potrzebny rozmiar
+    if (d.includes('e')) nw = clamp(r.w + dx, MW, Math.min(D.w - r.x, Math.max(XW, r.w)));
+    if (d.includes('s')) nh = clamp(r.h + dy, MH, Math.min(D.h - r.y, Math.max(XH, r.h)));
+    if (d.includes('w')) { const v = clamp(dx, Math.max(-r.x, Math.min(0, r.w - XW)), r.w - MW); nx = r.x + v; nw = r.w - v; }
+    if (d.includes('n')) { const v = clamp(dy, Math.max(-r.y, Math.min(0, r.h - XH)), r.h - MH); ny = r.y + v; nh = r.h - v; }
     Object.assign(W, { x: nx, y: ny, w: nw, h: nh });
   }
   place(W);
@@ -287,7 +289,7 @@ function cl(x, y) { const r = desk.getBoundingClientRect(); return [r.left + x, 
 function tbP(r) { return cl(r.x + Math.max(50, (r.w - 174) / 2), r.y + 23); }
 function edgeP(r, d) {
   const x = d.includes('e') ? r.x + r.w - 3 : d.includes('w') ? r.x + 3 : r.x + r.w / 2;
-  const y = d.includes('s') ? r.y + r.h - 3 : d.includes('n') ? r.y + 2 : r.y + r.h / 2;
+  const y = d.includes('s') ? r.y + r.h - 3 : d.includes('n') ? r.y - 7 : r.y + r.h / 2;
   return cl(x, y);
 }
 function elP(el) { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
@@ -307,6 +309,9 @@ function fitHint(W, r, tol, dir) {
   if (W.isMax) return { t: 'click', at: btnP(W, 'max') };
   if (!isFront(W)) { const p = visP(W); return { t: 'click', at: p || appP(W) }; }
   const dw = Math.abs(W.w - r.w) > tol, dh = Math.abs(W.h - r.h) > tol;
+  // okno przy brzegu ekranu nie ma miejsca, żeby urosnąć: najpierw przesuń je na miejsce ramki
+  if ((dw || dh) && (W.x + r.w > D.w || W.y + r.h > D.h) && (Math.abs(W.x - r.x) > tol || Math.abs(W.y - r.y) > tol))
+    return { t: 'drag', from: tbP(W), to: tbP(r) };
   if (dw || dh) {
     const d = dw && dh ? 'se' : dh ? (dir === 'n' ? 'n' : 's') : 'e';
     const to = { x: W.x, y: d === 'n' ? W.y + W.h - r.h : W.y, w: r.w, h: r.h };
@@ -463,7 +468,7 @@ function maxRound(scene, n) {
 // --- etap 5: zmiana rozmiaru ---
 function sizeRound(o, tol) {
   const tg = mkTarget(o.to, o.ghost || '');
-  const W = mkWin({ icon: o.icon, title: NAMES[o.icon] || '', html: o.html, resize: true, ...o.from });
+  const W = mkWin({ icon: o.icon, title: NAMES[o.icon] || '', html: o.html, resize: true, ...o.from, maxW: Math.max(o.to.w, o.from.w), maxH: Math.max(o.to.h, o.from.h) });
   glowRz(W, o.dir);
   let ok = false;
   return {
@@ -526,7 +531,7 @@ function arrangeRound(scene, layout, shrink, tol) {
     const w = Math.round(s.w * k), h = Math.round(s.h * k);
     const x = clamp(o.x + (o.x < L.x + lw / 2 ? -1 : 1) * rnd(40, 90), 0, D.w - w), y = clamp(o.y + rnd(-30, 40), 0, D.h - h);
     const html = sceneHTML(scene, lw, lh, `left:${-(s.x - L.x)}px;top:${-(s.y - L.y + TB)}px`);
-    return { s, ok: false, W: mkWin({ icon: '1fa9f', title: '', html, resize: shrink || can('resize'), x: Math.round(x), y: Math.round(y), w, h }) };
+    return { s, ok: false, W: mkWin({ icon: '1fa9f', title: '', html, resize: shrink, max: false, maxW: s.w, maxH: s.h, x: Math.round(x), y: Math.round(y), w, h }) };
   });
   if (shrink) items.forEach(it => glowRz(it.W, 'se'));
   return {
