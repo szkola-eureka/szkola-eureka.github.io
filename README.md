@@ -17,3 +17,13 @@ Adres: https://szkola-eureka.github.io/porzadki/
 Panel nauczyciela: 5 szybkich kliknięć w zegar na pasku zadań (wybór etapu, bilety na minigry, czas minigry, podpowiedzi, reset).
 
 Zdjęcia: wygenerowane w ElevenLabs (model GPT Image) na potrzeby gry. Ikony: Twemoji, CC-BY 4.0.
+
+## Okienkowo
+
+Gra o oknach w stylu Windows 11: przesuwanie, zamykanie, minimalizacja i pasek zadań, maksymalizacja, zmiana rozmiaru, układanie okien w obrazek. Za zadania bilety, za bilety minigry (Psotki, Okiennice, Łapacz, Malowanie).
+
+Adres: https://szkola-eureka.github.io/okienka/
+
+Panel nauczyciela: 5 szybkich kliknięć w zegar na pasku zadań (wybór etapu, pomijanie zadania, bilety, czas minigry, podpowiedzi, reset).
+
+Ilustracje: Twemoji, CC-BY 4.0.
